@@ -1,7 +1,7 @@
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
-const TERMS = Array.from({ length: 34 }, (_, index) => index + 3);
+const TERMS = Array.from({ length: 36 }, (_, index) => index + 1);
 const FEATURED_TERMS = [12, 15, 18];
 const FREQUENCIES = {
   monthly: { label: "Mensual", sentence: "mensual", plural: "mensuales", divisor: 1 },
@@ -41,12 +41,13 @@ const RATE_TYPES = {
 };
 
 const DEFAULT_PRODUCT_RULES = {
-  "Préstamo personal": { minDown: 0, minTerm: 3, maxTerm: 36, rateType: "simple", rate: 2.5 },
-  "Préstamo comercial": { minDown: 10, minTerm: 6, maxTerm: 36, rateType: "nominalAnnual", rate: 30 },
-  "Préstamo prendario": { minDown: 20, minTerm: 3, maxTerm: 24, rateType: "simple", rate: 2 },
-  Smartphone: { minDown: 20, minTerm: 3, maxTerm: 18, rateType: "monthly", rate: 3 },
-  Electrodoméstico: { minDown: 15, minTerm: 3, maxTerm: 24, rateType: "monthly", rate: 2.8 },
-  Motocicleta: { minDown: 15, minTerm: 6, maxTerm: 36, rateType: "simple", rate: 3 }
+  "Préstamo personal": { minDown: 0, minTerm: 1, maxTerm: 36, rateType: "simple", rate: 2.5 },
+  "Préstamo comercial": { minDown: 10, minTerm: 1, maxTerm: 36, rateType: "nominalAnnual", rate: 30 },
+  "Préstamo hipotecario": { minDown: 0, minTerm: 1, maxTerm: 36, rateType: "simple", rate: 3 },
+  "Préstamo prendario": { minDown: 20, minTerm: 1, maxTerm: 24, rateType: "simple", rate: 2 },
+  Smartphone: { minDown: 20, minTerm: 1, maxTerm: 18, rateType: "monthly", rate: 3 },
+  Electrodoméstico: { minDown: 15, minTerm: 1, maxTerm: 24, rateType: "monthly", rate: 2.8 },
+  Motocicleta: { minDown: 15, minTerm: 1, maxTerm: 36, rateType: "simple", rate: 3 }
 };
 
 const PRODUCT_FORMS = {
@@ -65,11 +66,22 @@ const PRODUCT_FORMS = {
     ]
   },
   "Préstamo prendario": {
-    title: "Bien en garantía",
-    fields: [
-      { key: "asset", label: "Bien a dejar en garantía", placeholder: "Ej. Vehículo" },
-      { key: "description", label: "Marca, modelo o descripción", placeholder: "Detalle del bien" },
-      { key: "year", label: "Año", placeholder: "Ej. 2023" }
+    title: "Datos del préstamo",
+    fields: [{ key: "purpose", label: "Destino del préstamo", placeholder: "Ej. Capital de trabajo" }],
+    collateral: [
+      { key: "asset", label: "Tipo de bien", placeholder: "Ej. Vehículo" },
+      { key: "description", label: "Descripción del bien", placeholder: "Marca y modelo" },
+      { key: "assetValue", label: "Valor estimado (RD$)", type: "number" }
+    ]
+  },
+  "Préstamo hipotecario": {
+    title: "Datos del préstamo",
+    fields: [{ key: "purpose", label: "Destino del préstamo", placeholder: "Ej. Remodelación" }],
+    collateral: [
+      { key: "propertyType", label: "Tipo de propiedad", placeholder: "Ej. Vivienda" },
+      { key: "propertyAddress", label: "Dirección", placeholder: "Sector, municipio y provincia" },
+      { key: "assetValue", label: "Valor estimado (RD$)", type: "number" },
+      { key: "registry", label: "Matrícula (si está disponible)", placeholder: "Referencia" }
     ]
   },
   Smartphone: {
@@ -96,12 +108,14 @@ const PRODUCT_FORMS = {
       { key: "brand", label: "Marca", placeholder: "Ej. Yamaha" },
       { key: "model", label: "Modelo", placeholder: "Ej. FZ 2.0" },
       { key: "color", label: "Color", placeholder: "Ej. Azul" },
-      { key: "cc", label: "Cilindrada (cc)", placeholder: "Ej. 150" }
+      { key: "cc", label: "Cilindrada (cc)", placeholder: "Ej. 150" },
+      { key: "year", label: "Año", placeholder: "Ej. 2026" }
     ]
   }
 };
 
 const PRODUCT_PRESENTATION = {
+  "Préstamo hipotecario": { icon: "fa-house", meta: "Garantía inmobiliaria" },
   "Préstamo personal": { icon: "fa-hand-holding-dollar", meta: "Personal" },
   "Préstamo comercial": { icon: "fa-briefcase", meta: "Comercial" },
   "Préstamo prendario": { icon: "fa-shield-halved", meta: "Garantía" },
@@ -367,8 +381,8 @@ function rulesFor(product = els.productName.value) {
   return state.productRules[product] || DEFAULT_PRODUCT_RULES[product];
 }
 
-const WEEKLY_TERMS = [13, 16, 20, 24, 28, 32].map(weeks => weeks / 4);
-const quoteTermLabel = (months, frequency = state.frequency) => frequency === "weekly" ? `${months * 4} semanas` : `${months} meses`;
+const WEEKLY_TERMS = [4, 8, 12, 13, 16, 20, 24, 28, 32].map(weeks => weeks / 4);
+const quoteTermLabel = (months, frequency = state.frequency) => frequency === "weekly" ? `${months * 4} semanas` : `${months} ${months === 1 ? "mes" : "meses"}`;
 
 function allowedTerms(product = els.productName.value) {
   if (state.frequency === "weekly") return WEEKLY_TERMS;
@@ -419,27 +433,35 @@ function paymentDate(firstPaymentDate, installmentIndex, frequencyKey) {
   return dateInputValue(date);
 }
 
+const isQuoteLoan = () => els.productName.value.startsWith("Préstamo ");
+const quoteProductFields = () => document.querySelectorAll("#productDetails [data-product-field], #quoteCollateralFields [data-product-field]");
+
 function saveProductDetails() {
-  const values = {};
-  els.productDetails.querySelectorAll("[data-product-field]").forEach((input) => {
-    values[input.dataset.productField] = input.value.trim();
-  });
-  state.productDetails[state.product] = values;
+  state.productDetails[state.product] = Object.fromEntries([...quoteProductFields()].map((input) =>
+    [input.dataset.productField, input.value.trim()]));
 }
 
 function renderProductDetails() {
   const product = els.productName.value;
   const definition = PRODUCT_FORMS[product];
   const values = state.productDetails[product] || {};
-  els.productDetails.innerHTML = `<div class="product-details-title"><i class="fa-solid fa-pen-ruler"></i><span>${definition.title}</span></div>${definition.fields.map((field) => `<label>${field.label}<input data-product-field="${field.key}" type="text" value="${escapeHtml(values[field.key])}" placeholder="${field.placeholder}"></label>`).join("")}`;
+  const fields = (list) => list.map(({ key, label, type = "text", placeholder = "" }) =>
+    `<label>${label}<input data-product-field="${key}" type="${type}" ${type === "number" ? 'min="0" step="0.01"' : ""}
+      value="${escapeHtml(values[key])}" placeholder="${placeholder}"></label>`).join("");
+  els.productDetails.innerHTML = fields(definition.fields);
+  $("#quoteCollateralFields").innerHTML = fields(definition.collateral || []);
+  $("#quoteCollateralSection").hidden = !definition.collateral;
+  $("#quoteCollateralTitle").textContent = product === "Préstamo hipotecario" ? "Datos de la propiedad" : "Bien en garantía";
+  $("#quoteAmountSectionTitle").textContent = isQuoteLoan() ? "Datos del préstamo" : "Datos del artículo";
+  $("#quoteAmountLabel").textContent = isQuoteLoan() ? "Monto solicitado" : "Precio del artículo";
+  $("#quoteInitialField").hidden = isQuoteLoan();
+  $("#quoteInitialNote").hidden = isQuoteLoan();
   state.product = product;
   renderProductDetailSummary();
 }
 
 function productDescription() {
-  const definition = PRODUCT_FORMS[els.productName.value];
-  const details = definition.fields.map((field) => els.productDetails.querySelector(`[data-product-field="${field.key}"]`)?.value.trim()).filter(Boolean);
-  return [els.productName.value, ...details].join(" · ");
+  return [els.productName.value, ...[...els.productDetails.querySelectorAll("[data-product-field]")].map((input) => input.value.trim()).filter(Boolean)].join(" · ");
 }
 
 function renderProductDetailSummary() {
@@ -588,7 +610,7 @@ function syncPartyPanels() {
 function quoteValues() {
   const parties = partyValues();
   const price = numberValue(els.productAmount);
-  const down = Math.min(numberValue(els.downPayment), price);
+  const down = isQuoteLoan() ? 0 : Math.min(numberValue(els.downPayment), price);
   const financed = Math.max(0, price - down);
   const rateType = selectedRateType();
   const monthlyRate = rateType.monthlyRate(numberValue(els.monthlyRate) / 100);
@@ -633,9 +655,9 @@ window.getActiveQuoteSnapshot = () => quoteValues();
 function validateQuote(quote) {
   const issues = [];
   const suggestions = [];
-  const minimumDown = quote.price * (quote.rules.minDown / 100);
+  const minimumDown = quote.price * ((isQuoteLoan() ? 0 : quote.rules.minDown) / 100);
   if (quote.price <= 0) issues.push("Indica un precio mayor que cero.");
-  if (quote.down < minimumDown) suggestions.push(`Inicial sugerida para este producto: ${money(minimumDown)} (${quote.rules.minDown}%). Puedes imprimir la cotización sin inicial.`);
+  if (quote.down < minimumDown) suggestions.push(`Inicial sugerida para este producto: ${money(minimumDown)} (${(isQuoteLoan() ? 0 : quote.rules.minDown)}%). Puedes imprimir la cotización sin inicial.`);
   if (!allowedTerms().includes(quote.term)) issues.push(state.frequency === "weekly" ? "Selecciona uno de los plazos semanales disponibles." : `El plazo debe estar entre ${quote.rules.minTerm} y ${quote.rules.maxTerm} meses.`);
   if (numberValue(els.monthlyRate) > 100) issues.push("La tasa no puede exceder 100%.");
   if (!quote.firstPaymentDate) issues.push("Selecciona la fecha de la primera cuota.");
@@ -754,6 +776,12 @@ function setQuoteStep(step, { focus = false } = {}) {
 }
 
 function rejectQuoteStep(message, field) {
+  const section = field?.closest(".quote-edit");
+  if (section) section.querySelector("summary").click();
+  const editor = field?.closest(".quote-editor-dialog");
+  if (editor && !editor.open) document.querySelectorAll(".quote-edit").forEach((row) => {
+    if (row.quoteDialog === editor) row.querySelector("summary").click();
+  });
   els.quoteStepFeedback.className = "is-error";
   els.quoteStepFeedback.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${message}`;
   field?.focus();
@@ -764,9 +792,9 @@ function rejectQuoteStep(message, field) {
 
 function validateCurrentQuoteStep() {
   const quote = quoteValues();
-  const rawDown = Number(els.downPayment.value) || 0;
+  const rawDown = isQuoteLoan() ? 0 : Number(els.downPayment.value) || 0;
   if (activeQuoteStep === 0) {
-    if (quote.price <= 0) return rejectQuoteStep("Indica un precio mayor que cero.", els.productAmount);
+    if (quote.price <= 0) return rejectQuoteStep(isQuoteLoan() ? "Indica el monto solicitado." : "Indica un precio mayor que cero.", els.productAmount);
     if (rawDown < 0) return rejectQuoteStep("La inicial no puede ser negativa.", els.downPayment);
     if (rawDown >= quote.price) return rejectQuoteStep("La inicial debe ser menor que el precio del producto.", els.downPayment);
     if (quote.customerIncluded) {
@@ -797,8 +825,84 @@ function validateCurrentQuoteStep() {
   return true;
 }
 
+document.querySelectorAll(".quote-edit").forEach((section, index) => {
+  const trigger = section.querySelector("summary");
+  const body = section.querySelector(".quote-edit-body");
+  const save = section.querySelector(".quote-edit-save");
+  const dialog = document.createElement("dialog");
+  dialog.className = "quote-editor-dialog";
+  dialog.setAttribute("aria-labelledby", "quote-editor-title-" + index);
+  dialog.innerHTML = `<header><div><small>Cotizador de pagos</small><h2 id="quote-editor-title-${index}"></h2></div>
+    <button type="button" class="quote-editor-close" aria-label="Cerrar">×</button></header>`;
+  const footer = document.createElement("footer");
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.className = "quiet-btn";
+  cancel.textContent = "Cancelar";
+  save.className = "primary-btn";
+  footer.append(cancel, save);
+  dialog.append(body, footer);
+  section.after(dialog);
+  section.quoteDialog = dialog;
+  let snapshot, term, frequency, saved;
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (dialog.open) return;
+    snapshot = [...body.querySelectorAll("input,select")].map((field) => [field, field.value]);
+    term = state.term;
+    frequency = state.frequency;
+    saved = false;
+    dialog.querySelector("h2").textContent = trigger.querySelector("span").textContent;
+    dialog.showModal();
+  });
+  cancel.onclick = dialog.querySelector(".quote-editor-close").onclick = () => dialog.close();
+  dialog.addEventListener("close", () => {
+    if (!saved) {
+      for (const [field, value] of snapshot) field.value = value;
+      state.term = term;
+      state.frequency = frequency;
+      document.querySelectorAll("[data-frequency]").forEach((chip) => chip.classList.toggle("active", chip.dataset.frequency === frequency));
+      saveProductDetails();
+      renderTermState();
+      renderScreen();
+    }
+    trigger.focus();
+  });
+  save.addEventListener("click", () => {
+    if (body.contains(els.firstPaymentDate)) els.firstPaymentDate.required = true;
+    const invalid = [...body.querySelectorAll("input,select")].find((field) =>
+      !field.closest("[hidden]") && !field.checkValidity());
+    if (invalid) { invalid.reportValidity(); return; }
+    saveProductDetails();
+    saved = true;
+    renderScreen();
+    dialog.close();
+  });
+});
+
 function renderScreen() {
   const quote = quoteValues();
+  $('[data-quote-summary="amounts"]').textContent = money(quote.financed) + " a financiar";
+  $('[data-quote-summary="scheduleBlockTitle"]').textContent = `${quoteTermLabel(quote.term)} · ${formatDueDate(quote.firstPaymentDate)}`;
+  $('[data-quote-summary="rateBlockTitle"]').textContent = `${numberValue(els.monthlyRate)} % · ${quote.frequency.label}`;
+  $('[data-quote-summary="chargeFieldsTitle"]').textContent = numberValue(els.legalRate) || numberValue(els.extraFee)
+    ? `${numberValue(els.legalRate)} % · ${money(numberValue(els.extraFee))}` : "Sin cargos";
+  const collateralFields = [...$("#quoteCollateralFields").querySelectorAll("input")];
+  const collateralValue = Number(collateralFields.find((field) => field.dataset.productField === "assetValue")?.value);
+  $("#quoteCollateralSummary").textContent = collateralValue > 0
+    ? `${money(collateralValue)} · ${(quote.financed / collateralValue * 100).toFixed(1)} % del valor de la garantía`
+    : collateralFields.some((field) => field.value.trim()) ? "Datos registrados" : "Por completar";
+  for (const id of ["printDown", "planReviewDown", "reviewDown", "summaryDown"]) {
+    const value = document.getElementById(id);
+    if (value) value.parentElement.hidden = isQuoteLoan();
+  }
+  for (const id of ["printPrice", "planReviewPrice", "reviewAmount", "summaryPrice"]) {
+    const label = document.getElementById(id)?.previousElementSibling;
+    if (label) label.textContent = isQuoteLoan() ? "Monto solicitado" : "Precio";
+  }
+  const priceNote = $("#summaryPrice")?.nextElementSibling;
+  if (priceNote) priceNote.hidden = isQuoteLoan();
   syncPartyPanels();
   const downPercent = quote.price ? Math.round((quote.down / quote.price) * 100) : 0;
   const financedPercent = quote.price ? Math.round((quote.financed / quote.price) * 100) : 0;
@@ -904,14 +1008,23 @@ function renderPrintReport(quote) {
   els.planReviewInterest.textContent = money(quote.interest);
   els.planReviewTotal.textContent = money(quote.total);
   const terms = allowedTerms();
-  const planRows = terms.map((term) => {
+  const from = $("#printPlanFrom");
+  const to = $("#printPlanTo");
+  const first = terms.includes(Number(from.value)) ? Number(from.value) : terms[0];
+  const last = terms.includes(Number(to.value)) && Number(to.value) >= first ? Number(to.value) : terms.at(-1);
+  from.innerHTML = terms.map((term) => `<option value="${term}">${quoteTermLabel(term)}</option>`).join("");
+  to.innerHTML = terms.filter((term) => term >= first).map((term) => `<option value="${term}">${quoteTermLabel(term)}</option>`).join("");
+  from.value = first;
+  to.value = last;
+  const rangeLabel = first === last ? quoteTermLabel(first) : `${quoteTermLabel(first)} a ${quoteTermLabel(last)}`;
+  const planRows = terms.filter((term) => term >= first && term <= last).map((term) => {
     const selected = term === quote.term ? "selected-row" : "";
     return `<tr class="${selected}"><td>${quoteTermLabel(term)}</td><td>${money(paymentForTerm(quote, term, "monthly"))}</td><td>${money(paymentForTerm(quote, term, "biweekly"))}</td><td>${money(paymentForTerm(quote, term, "weekly"))}</td></tr>`;
   }).join("");
   els.planOptionsBody.innerHTML = planRows;
   els.printPlansBody.innerHTML = planRows;
-  els.planOptionsLabel.textContent = `${terms[0]} a ${terms.at(-1)} meses · el plan elegido está resaltado`;
-  els.printRangeLabel.textContent = `${terms[0]} a ${terms.at(-1)} meses`;
+  els.planOptionsLabel.textContent = rangeLabel;
+  els.printRangeLabel.textContent = rangeLabel;
   renderAmortization(quote, els.planReviewBody, els.planReviewScheduleLabel);
   renderAmortization(quote, els.printAmortizationBody, els.printAmortizationLabel);
   els.printTerms.textContent = `${quote.rateType.shortLabel}: ${els.rateLabel.textContent}. ${quote.rateType.help} Primera cuota el ${formatDueDate(quote.firstPaymentDate)}. Cotización sujeta a validación y aprobación.`;
@@ -945,6 +1058,8 @@ function createReference() {
 function openPrintDialog() {
   if (!quoteValues().validation.valid) return;
   createReference();
+  $("#printPlanFrom").value = "";
+  $("#printPlanTo").value = "";
   renderScreen();
   els.printModal.classList.add("is-open");
   els.printModal.setAttribute("aria-hidden", "false");
@@ -1134,6 +1249,7 @@ els.cancelPrintBtn.addEventListener("click", closePrintDialog);
 els.planDialogCloseBtn.addEventListener("click", closePrintDialog);
 els.modalPlanTabs.forEach((tab) => tab.addEventListener("click", () => updatePlanPrintMode(tab.id === "modalPlansTab" ? "plans" : "amortization")));
 els.planPrintModes.forEach((input) => input.addEventListener("change", () => updatePlanPrintMode(input.value)));
+[$("#printPlanFrom"), $("#printPlanTo")].forEach((input) => input.addEventListener("change", renderScreen));
 els.confirmPrintBtn.addEventListener("click", () => { renderScreen(); closePrintDialog(); document.body.dataset.printTarget = "quote"; window.print(); });
 els.printModal.addEventListener("click", (event) => { if (event.target === els.printModal) closePrintDialog(); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape" && els.printModal.classList.contains("is-open")) closePrintDialog(); });
@@ -1655,7 +1771,7 @@ window.selectCotizadorWorkspace = selectWorkspace;
 
   function convertQuoteToApplication() {
     const product = els.productName.value;
-    const typeByProduct = { "Préstamo personal": "personal", "Préstamo comercial": "commercial", "Préstamo prendario": "vehicle", Smartphone: "smartphone", Motocicleta: "motorcycle" };
+    const typeByProduct = { "Préstamo personal": "personal", "Préstamo comercial": "commercial", "Préstamo prendario": "vehicle", "Préstamo hipotecario": "mortgage", Smartphone: "smartphone", Motocicleta: "motorcycle" };
     const targetType = typeByProduct[product] || "personal";
     const quote = quoteValues();
     const details = state.productDetails[product] || {};
@@ -2806,13 +2922,15 @@ window.selectCotizadorWorkspace = selectWorkspace;
     reference ||= value("evaluationReference", `EVA-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}`);
     document.querySelector("#evaluationPrintReference").textContent = `${reference} · ${date}\nSucursal: ${value("evaluationBranch")}`;
     document.querySelector("#evaluationPrintCredit").innerHTML = [["Producto", value("evaluationProduct")], ["Detalle", value("evaluationProductDetail")], ["Precio", `RD$${value("evaluationAmount")}`], ["Inicial", `RD$${value("evaluationInitial", "0")}`], ["Plazo", `${value("evaluationTerm")} meses`]].map(([label, content]) => `<li><strong>${escape(label)}:</strong> ${escape(content)}</li>`).join("");
-    document.querySelector("#evaluationPrintDebtorLocation").textContent = `${value("debtorName")}. Cédula: ${value("debtorId")}. Teléfono: ${value("debtorPhone")}.`;
+    document.querySelector("#evaluationPrintDebtorLocation").textContent = `${value("debtorName")}. Teléfono: ${value("debtorPhone")}.`;
+    document.querySelector("#evaluationPrintDebtorId").textContent = value("debtorId");
     renderPersonData("debtor", "#evaluationPrintDebtorDetails", "#evaluationPrintDebtorCredit");
     document.querySelector("#evaluationPrintDebtorReport").hidden = true;
     setPrintPhoto("#evaluationPrintDebtorPhoto", "#evaluationPrintDebtorPhotoFigure", photos.debtor);
     const includeCoDebtor = hasCoDebtor.checked && Boolean(value("coDebtorName", ""));
     document.querySelector("#evaluationPrintCoDebtorSection").hidden = !includeCoDebtor;
-    document.querySelector("#evaluationPrintCoDebtorLocation").textContent = includeCoDebtor ? `${value("coDebtorName")}. Cédula: ${value("coDebtorId")}. Teléfono: ${value("coDebtorPhone")}.` : "";
+    document.querySelector("#evaluationPrintCoDebtorLocation").textContent = includeCoDebtor ? `${value("coDebtorName")}. Teléfono: ${value("coDebtorPhone")}.` : "";
+    document.querySelector("#evaluationPrintCoDebtorId").textContent = includeCoDebtor ? value("coDebtorId") : "";
     if (includeCoDebtor) renderPersonData("coDebtor", "#evaluationPrintCoDebtorDetails", "#evaluationPrintCoDebtorCredit");
     document.querySelector("#evaluationPrintCoDebtorReport").hidden = true;
     setPrintPhoto("#evaluationPrintCoDebtorPhoto", "#evaluationPrintCoDebtorPhotoFigure", includeCoDebtor ? photos.coDebtor : "");
@@ -3699,7 +3817,7 @@ function initializeLegacyPreApplication() {
     if (!value("preDecisionOfficer")) { markError("preDecisionOfficer"); messages.push("Indica quién realizó la evaluación."); }
     return [...new Set(messages)];
   }
-  const infoRows = (party) => `<dl><div><dt>Nombre</dt><dd>${escapeHtml(`${party.firstName} ${party.lastName}`)}</dd></div><div><dt>Cédula</dt><dd>${escapeHtml(party.idNumber)}</dd></div><div><dt>Teléfono</dt><dd>${escapeHtml(party.phone)}</dd></div><div class="wide"><dt>Dirección</dt><dd>${escapeHtml(party.address)}</dd></div><div><dt>Ubicación 1</dt><dd>${escapeHtml(party.landmark1)}</dd></div><div><dt>Ubicación 2</dt><dd>${escapeHtml(party.landmark2)}</dd></div><div class="wide data"><dt>Data Crédito</dt><dd>${escapeHtml(party.dataReport)}</dd></div></dl>`;
+  const infoRows = (party) => `<dl><div><dt>Nombre</dt><dd>${escapeHtml(`${party.firstName} ${party.lastName}`)}</dd></div><div class="print-identity-number"><dt>Cédula</dt><dd>${escapeHtml(party.idNumber)}</dd></div><div><dt>Teléfono</dt><dd>${escapeHtml(party.phone)}</dd></div><div class="wide"><dt>Dirección</dt><dd>${escapeHtml(party.address)}</dd></div><div><dt>Ubicación 1</dt><dd>${escapeHtml(party.landmark1)}</dd></div><div><dt>Ubicación 2</dt><dd>${escapeHtml(party.landmark2)}</dd></div><div class="wide data"><dt>Data Crédito</dt><dd>${escapeHtml(party.dataReport)}</dd></div></dl>`;
   function renderPrint() {
     const hasCoDebtor = field("preHasCoDebtor").checked;
     const applicant = readParty("applicant");

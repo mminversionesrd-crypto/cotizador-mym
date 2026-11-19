@@ -28,9 +28,27 @@
     <small>${escape(teamName(employee.team))} · ${escape(branchName(employee.branch))}</small></div></div>`;
 
   function read() {
-    return JSON.parse(localStorage.getItem(key)) || {
+    const settings = JSON.parse(localStorage.getItem(key)) || {
       employees: [], jobs: [], roles: [], teams: [], branches: [], goals: [], incidents: []
     };
+    const team = window.FinancingCRMCore?.team;
+    if (!team || settings.businessTeamConfigured) return settings;
+    const members = [team.gerente, team.oficial, team.gestor];
+    const supervisors = ['', team.gerente.id, team.oficial.id];
+    const ids = new Map();
+    const normalized = (name) => name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    members.forEach((member, index) => {
+      let job = settings.jobs.find((item) => normalized(item.name) === normalized(member.job));
+      if (!job) { job = { id: member.id + '-puesto', name: member.job }; settings.jobs.push(job); }
+      let employee = settings.employees.find((item) => item.id === member.id || normalized(item.name) === normalized(member.name));
+      if (!employee) { employee = { id: member.id, name: member.name, active: true }; settings.employees.push(employee); }
+      employee.job = job.id;
+      employee.supervisor = ids.get(supervisors[index]) || '';
+      ids.set(member.id, employee.id);
+    });
+    settings.businessTeamConfigured = true;
+    localStorage.setItem(key, JSON.stringify(settings));
+    return settings;
   }
   const input = (name, label, value = '', attrs = '') =>
     `<label>${label}<input name="${name}" value="${escape(value)}" ${attrs}></label>`;

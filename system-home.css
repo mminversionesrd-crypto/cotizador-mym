@@ -199,3 +199,148 @@ body.system-ui .ultimate-workspace-nav,body.system-ui .app-header #workspaceHome
   #systemExpressSlot > .express-calculator > #expressCalculatorForm + button { grid-column:1; }
   #systemExpressSlot > .express-calculator > #expressPrintAmortization { grid-column:2; }
 }
+/* Shared screen treatment for the financing and document forms. */
+@media screen {
+  body.system-ui :is(.credit-application-form,.preapplication-form,.evaluation-form,.delivery-form,.collection-form,.document-form,.operation-form,.notarial-form,.private-promissory-settings,.pf-form) {
+    min-inline-size:0;
+    gap:clamp(12px,1.6vw,20px);
+  }
+  body.system-ui :is(.credit-application-form,.preapplication-form,.evaluation-form,.delivery-form,.collection-form,.document-form,.operation-form,.notarial-form,.private-promissory-settings,.pf-form) :is(fieldset,section,label) {
+    min-inline-size:0;
+  }
+  body.system-ui :is(.credit-application-form,.preapplication-form,.evaluation-form,.delivery-form,.collection-form,.document-form,.operation-form,.notarial-form,.private-promissory-settings,.pf-form) label {
+    overflow-wrap:anywhere;
+    line-height:1.4;
+  }
+  body.system-ui :is(.credit-application-form,.preapplication-form,.evaluation-form,.delivery-form,.collection-form,.document-form,.operation-form,.notarial-form,.private-promissory-settings,.pf-form) :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=file]),select,textarea) {
+    box-sizing:border-box;
+    min-inline-size:0;
+    max-inline-size:100%;
+    min-block-size:44px;
+    border-radius:8px;
+    font-size:.95rem;
+    transition:border-color .16s ease,box-shadow .16s ease;
+  }
+  body.system-ui :is(.credit-application-form,.preapplication-form,.evaluation-form,.delivery-form,.collection-form,.document-form,.operation-form,.notarial-form,.private-promissory-settings,.pf-form) :is(input,select,textarea):focus-visible {
+    outline:2px solid #438bb8;
+    outline-offset:2px;
+  }
+  body.system-ui :is(.preapplication-v3-section,.evaluation-person-dossier,.operation-form fieldset,.document-form fieldset) {
+    border-radius:14px;
+    overflow-wrap:anywhere;
+  }
+  body.system-ui :is(.preapplication-v3-person-grid,.preapplication-v3-operation-grid,.evaluation-people-grid,.application-type-grid,.collection-upload-grid) {
+    gap:clamp(12px,1.5vw,18px);
+  }
+}
+@media screen and (max-width:600px) {
+  body.system-ui :is(.preapplication-v3-person-grid,.preapplication-v3-operation-grid,.preapplication-v3-parties,.evaluation-people-grid,.application-type-grid,.collection-upload-grid) {
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+  body.system-ui :is(input,select,textarea) { transition:none; }
+}
+@media screen {
+  .system-followup-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); }
+}
+@media screen {
+  .system-followup { background:#fff; color:#173650; border:1px solid #dae6ef; padding:clamp(15px,2vw,23px); }
+  .system-followup-title span { color:#526e85; }
+  .system-followup-title h2 { font-size:1.35rem; }
+  .system-followup-list button { background:#f3f8fc; border:1px solid transparent; color:#173650; min-height:69px; }
+  .system-followup-list button:is([data-system-filter="decision"],[data-system-filter="review"]) { background:#eaf4fc; }
+  .system-followup-list button:hover { background:#e4f2fc; border-color:#a2c7e1; }
+  .system-followup-list i { display:grid; place-items:center; width:32px; height:32px; border-radius:9px; color:#17669a; background:#dceefa; }
+  .system-followup-list small { color:#4b657b; }
+  .system-followup-arrow { color:#236995; }
+  .office-goals { background:#fff; box-shadow:0 6px 20px #17365008; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .system-followup-list button { transition:background-color .18s,border-color .18s,transform .18s; }
+  .system-followup-list button:hover { transform:translateY(-2px); }
+  .system-followup-arrow { transition:transform .18s; }
+  .system-followup-list button:hover .system-followup-arrow { transform:translateX(3px); }
+  .office-goals,.system-followup { animation:system-panel-in .26s ease-out both; }
+  @keyframes system-panel-in { from { opacity:.55; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+}
+@media screen {
+  .system-palette { width:min(550px,calc(100% - 24px)); max-height:min(680px,calc(100dvh - 32px)); padding:0; border:1px solid #c8ddeb; border-radius:16px; color:#193650; background:#fff; box-shadow:0 22px 75px #102d4855; }
+  .system-palette[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; }
+  .system-palette::backdrop { background:#102d4870; }
+  .system-palette header { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:15px 18px; background:#123452; color:#fff; }
+  .system-palette h2 { margin:0; color:inherit; font-size:1.12rem; }
+  .system-palette header button { border:1px solid #88acc8; background:transparent; color:#fff; border-radius:6px; padding:.25rem .5rem; cursor:pointer; }
+  .system-palette input { width:calc(100% - 32px); margin:14px 16px 4px; padding:10px 12px; border:1px solid #a6c4da; border-radius:8px; font:inherit; }
+  .system-palette-options { overflow:auto; padding:5px 10px 10px; }
+  .system-palette-options :is(h3,p) { margin:8px; color:#4e667b; font-size:.82rem; }
+  .system-palette-options button { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:45px; padding:6px 9px; border:1px solid transparent; border-radius:8px; background:#fff; color:#193650; text-align:left; font:inherit; cursor:pointer; }
+  .system-palette-options button:is(:hover,.is-selected) { border-color:#bddbef; background:#edf6fc; }
+  .system-palette-options small { display:block; color:#4e667b; font-size:.75rem; }
+  .system-palette footer { padding:8px 18px; border-top:1px solid #dce7f0; color:#4e667b; font-size:.76rem; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .system-palette[open] { animation:system-panel-in .2s ease-out both; }
+}
+@media screen {
+  .dossier-checklist { padding:clamp(16px,3vw,28px); background:#fff; border:1px solid #d9e5ee; border-radius:16px; color:#193650; }
+  .dossier-checklist label { display:grid; gap:6px; min-width:0; font-weight:600; }
+  .dossier-checklist :is(input,select,textarea) { min-width:0; width:100%; box-sizing:border-box; padding:10px; border:1px solid #a9c3d8; border-radius:8px; font:inherit; color:#193650; background:#fff; }
+  .checklist-summary,.checklist-meta { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:16px; }
+  .checklist-summary { padding:16px; background:#f1f7fc; border-radius:12px; }
+  .checklist-summary div { min-width:0; overflow-wrap:anywhere; }
+  .checklist-summary dt { color:#506a81; font-size:.8rem; }
+  .checklist-summary dd { margin:3px 0 0; font-weight:650; }
+  .checklist-items { padding:0; list-style:none; }
+  .checklist-items li { padding:10px 0; border-bottom:1px solid #e1eaf2; }
+  .checklist-items label { display:grid; grid-template-columns:minmax(0,1fr) 150px; gap:12px; align-items:center; }
+  .dossier-checklist button { padding:11px 18px; margin:14px 0; border:0; border-radius:8px; background:#17669a; color:#fff; font:inherit; cursor:pointer; }
+  .dossier-checklist form>small { display:block; }
+}
+@media screen and (max-width:480px) { .checklist-items label { grid-template-columns:1fr; } }
+@media screen {
+  .checklist-manual-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 14px; margin:12px 0; }
+  .checklist-kind { display:flex; gap:14px; border:1px solid #cddfea; border-radius:8px; padding:8px 12px; }
+  .dossier-checklist .checklist-kind label { display:flex; align-items:center; gap:6px; }
+  .dossier-checklist input[type=radio] { width:19px; height:19px; accent-color:#17669a; cursor:pointer; }
+  .checklist-table-wrap { overflow-x:auto; margin-bottom:12px; }
+  .checklist-table { width:100%; border-collapse:collapse; }
+  .checklist-table th,.checklist-table td { border-bottom:1px solid #dce7ef; padding:7px; }
+  .checklist-table thead { background:#edf5fb; color:#1c4c6c; }
+  .checklist-table th:first-child { text-align:left; }
+  .checklist-table tbody th { font-weight:500; font-size:.88rem; }
+  .checklist-table td { text-align:center; }
+  .checklist-actions { display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+  @media (max-width:800px) { .checklist-manual-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:480px) { .checklist-manual-fields { grid-template-columns:1fr; } .checklist-table th { font-size:.75rem; } }
+}
+@media print {
+  .checklist-print-sheet { color:#163750; font-family:Arial,sans-serif; font-size:9pt; }
+  .checklist-print-brand { display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:2px solid #17669a; padding-bottom:10px; }
+  .checklist-print-brand img { width:135px; height:85px; object-fit:contain; }
+  .checklist-print-brand div { text-align:center; }
+  .checklist-print-brand h1 { font-size:16pt; margin:0 0 5px; }
+  .checklist-print-brand p { margin:0; }
+  .checklist-print-meta { display:flex; justify-content:space-between; gap:12px; padding:10px 0; }
+  .checklist-print-sheet h2 { font-size:10pt; margin:9px 0 5px; padding:5px; background:#edf5fb; }
+  .checklist-print-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 14px; margin:0; }
+  .checklist-print-fields div { min-width:0; display:grid; grid-template-columns:45% minmax(0,1fr); gap:5px; border-bottom:1px solid #dce7ef; padding:3px 0; }
+  .checklist-print-fields dt { font-weight:700; }
+  .checklist-print-fields dd { margin:0; overflow-wrap:anywhere; }
+  .checklist-print-table { width:100%; border-collapse:collapse; }
+  .checklist-print-table th,.checklist-print-table td { border:1px solid #aebfcd; padding:4px 6px; }
+  .checklist-print-table th:first-child { text-align:left; }
+  .checklist-print-table tbody th { font-weight:400; }
+  .checklist-print-table td { text-align:center; font-size:13pt; line-height:1; }
+  .checklist-print-notes p { white-space:pre-wrap; overflow-wrap:anywhere; }
+}
+@media screen {
+  .dossier-checklist input[type=radio] { width:24px; height:24px; }
+  .checklist-executive { margin-top:12px; }
+}
+@media print {
+  .checklist-print-brand img { width:155px; height:100px; }
+  .checklist-print-table td { font-size:17pt; padding:4px 7px; }
+  .checklist-print-executive { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; padding-top:8px; border-top:1px solid #7d98ac; }
+  .checklist-print-executive span { overflow-wrap:anywhere; }
+}

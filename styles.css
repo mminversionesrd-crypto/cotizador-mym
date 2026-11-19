@@ -2226,3 +2226,80 @@ tbody tr:nth-child(even) td { background: #fbfdff; }
   body[data-print-target="quote"] .print-parties { margin: 5px 0; }
   body[data-print-target="quote"] .print-signatures { padding-top: 12px; }
 }
+
+/* Identidad legible para consultas durante la visita. */
+@media screen {
+  #preApplicationForm .preapplication-v3-id-upload { min-height: clamp(180px, 26vw, 300px); }
+  #preApplicationForm input[name$="IdNumber"],
+  #evaluationForm input[name="debtorId"], #evaluationForm input[name="coDebtorId"] {
+    color: #123b5a;
+    font-size: 1.15rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  .evaluation-person-dossier .evaluation-upload .upload-drop { min-height: clamp(180px, 25vw, 280px); }
+}
+@media print {
+  body[data-print-target="preapplication-v3"] .preapplication-v3-print-sheet {
+    grid-template-rows: .55in minmax(.7in,auto) minmax(1.8in,auto) minmax(2.9in,1fr) .72in;
+  }
+  .preapplication-v3-print-ids img { height: 2.55in; }
+  .preapplication-v3-print-ids figcaption { font-size: 8pt; }
+  .preapplication-v3-print-people dl .print-identity-number dd {
+    font-size: 13pt; font-weight: 800; color: #123b5a; font-variant-numeric: tabular-nums;
+  }
+  body[data-print-target="evaluation"] .evaluation-person-body {
+    grid-template-columns: minmax(0, 48%) minmax(0, 1fr);
+  }
+  body[data-print-target="evaluation"] .evaluation-person-body:has(figure[hidden]) { grid-template-columns: 1fr; }
+  body[data-print-target="evaluation"] .evaluation-person-body img { max-height: 2.35in; }
+  body[data-print-target="evaluation"] .evaluation-person-body figcaption { font-size: 8pt; }
+  .evaluation-print-id {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 3pt 8pt; margin: 0 0 5pt;
+    color: #123b5a; border-bottom: 1px solid #d3e4ee; padding-bottom: 3pt;
+  }
+  .evaluation-print-id span { font-size: 8pt; font-weight: 700; }
+  .evaluation-print-id strong { font-size: 15pt; font-variant-numeric: tabular-nums; }
+}
+
+.plan-dialog__schedule .plan-print-range { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .65rem 1rem; margin: .6rem 0; }
+.plan-print-range label { display: grid; gap: .25rem; min-width: 8rem; color: #193650; font-weight: 700; }
+.plan-print-range select { min-height: 2.5rem; padding: .25rem .6rem; border: 1px solid #9db9cc; border-radius: .45rem; color: #193650; background: #fff; font: inherit; }
+
+@media screen {
+  .quote-edit > summary { display:flex; align-items:center; gap:.65rem; cursor:pointer; color:#173b57; font-weight:750; padding:.55rem; list-style:none; }
+  .quote-edit > summary::-webkit-details-marker { display:none; }
+  .quote-edit > summary::before { content:"+"; display:grid; place-items:center; width:1.75rem; height:1.75rem; flex:none; border-radius:.45rem; color:#17669a; background:#e8f3fb; }
+  .quote-edit[open] > summary::before { content:"−"; }
+  .quote-edit > summary small { margin-left:auto; text-align:right; font-size:.78rem; color:#42647d; font-weight:600; }
+  .quote-edit-body { padding:.45rem .55rem .55rem; }
+  .quote-edit-save { margin-top:.65rem; }
+}
+@media screen {
+  .quote-edit { border:1px solid #dce8f2; border-radius:12px; background:#fff; }
+  .quote-edit > summary { min-height:54px; padding:.7rem .9rem; }
+  .quote-edit > summary:hover { background:#f1f8fd; border-radius:inherit; }
+  .quote-edit > summary:focus-visible { outline:2px solid #17669a; outline-offset:2px; }
+  .quote-editor-dialog { width:min(640px,calc(100% - 24px)); max-height:calc(100dvh - 32px); padding:0; border:1px solid #d4e3ef; border-radius:18px; color:#193650; background:#fff; box-shadow:0 24px 70px #102d4d55; }
+  .quote-editor-dialog[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+  .quote-editor-dialog::backdrop { background:#0b264a88; }
+  .quote-editor-dialog > header,.quote-editor-dialog > footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.35rem; }
+  .quote-editor-dialog > header { background:#123452; color:#fff; }
+  .quote-editor-dialog h2 { margin:.2rem 0 0; font-size:1.35rem; color:inherit; }
+  .quote-editor-dialog header small { color:#c0d9eb; }
+  .quote-editor-close { background:transparent; border:1px solid #8aabc5; color:#fff; border-radius:8px; width:36px; height:36px; font-size:1.3rem; cursor:pointer; }
+  .quote-editor-dialog .quote-edit-body { overflow:auto; padding:1.35rem; }
+  .quote-editor-dialog > footer { justify-content:flex-end; border-top:1px solid #dce8f2; background:#f4f8fc; }
+  .quote-editor-dialog :is(.conditions-grid,.term-date-grid,.optional-fields-grid,.operation-amounts,.product-details,#quoteCollateralFields) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  .quote-editor-dialog label { display:grid; gap:.4rem; min-width:0; font-size:.88rem; color:#254965; }
+  .quote-editor-dialog :is(input,select) { min-width:0; min-height:44px; font-size:1rem; }
+  .quote-editor-dialog [hidden] { display:none !important; }
+  .quote-editor-dialog .product-details { margin-top:1rem; }
+  .quote-editor-dialog .frequency-control { grid-column:1/-1; }
+  .proposal-preview { top:96px; }
+  @media (max-width:550px) {
+    .quote-editor-dialog :is(.conditions-grid,.term-date-grid,.optional-fields-grid,.operation-amounts,.product-details,#quoteCollateralFields) { grid-template-columns:1fr; }
+    .quote-editor-dialog > header,.quote-editor-dialog > footer,.quote-editor-dialog .quote-edit-body { padding:.9rem; }
+    .proposal-preview { top:auto; }
+  }
+}

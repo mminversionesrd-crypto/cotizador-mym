@@ -844,3 +844,31 @@
     crest.src = "escudo-notarial.png";
   };
 })();
+
+(() => {
+  const fit = () => {
+    document.querySelectorAll('[data-preview-viewport]').forEach((viewport) => {
+      const pages = viewport.querySelector('[data-preview-pages]');
+      const sheet = pages?.querySelector('.notarial-print-page');
+      if (!sheet || !viewport.clientWidth) return;
+      const style = getComputedStyle(viewport);
+      const available = viewport.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2;
+      const width = sheet.getBoundingClientRect().width / (Number(getComputedStyle(sheet).zoom) || 1);
+      const scale = Math.min(1, available / width);
+      pages.style.setProperty('width', available + 'px', 'important');
+      pages.querySelectorAll('.notarial-print-page').forEach((page) => { page.style.zoom = String(scale); });
+    });
+  };
+  const observer = new ResizeObserver(fit);
+  const observed = new WeakSet();
+  const connect = () => {
+    document.querySelectorAll('[data-preview-viewport]').forEach((viewport) => {
+      if (!observed.has(viewport)) { observed.add(viewport); observer.observe(viewport); }
+    });
+    fit();
+  };
+  new MutationObserver(connect).observe(document.body, { childList: true, subtree: true });
+  connect();
+  window.addEventListener('resize', fit);
+  requestAnimationFrame(fit);
+})();

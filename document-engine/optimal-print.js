@@ -3,12 +3,12 @@
  'use strict';
  const P=window.PrintProfiles;
  const nativePrint=window.print.bind(window);
- const signatures='.print-signatures,.delivery-letter-signatures,.delivery-print-signatures,.credit-print-signatures,.evaluation-print-signatures,.collection-print-signatures,.collection-print-promise>div,.preapplication-print-signatures,.preapplication-v3-print-signatures,.document-print-signatures,.gdoc-signatures';
- const map={quote:'#printReport',application:'#creditPrintReport .credit-print-sheet',evaluation:'#evaluationPrintReport .evaluation-print-sheet',delivery:'#deliveryPrintReport .delivery-print-sheet',collection:'.collection-print-report .collection-print-sheet',preapplication:'.preapplication-print-report .preapplication-print-sheet','preapplication-v3':'.preapplication-v3-print-sheet','gestion-documental':'#gdocPrint .gdoc-sheet'};
+ const signatures='.print-signatures,.delivery-letter-signatures,.delivery-print-signatures,.credit-print-signatures,.evaluation-print-signatures,.collection-print-signatures,.collection-print-promise>div,.preapplication-print-signatures,.preapplication-v3-print-signatures,.document-print-signatures,.gdoc-signatures,.checklist-print-executive';
+ const map={'motorcycle-individual':'#motorcycleIndividualReport .gdoc-sheet','dossier-checklist':'#checklistPrintReport .checklist-print-sheet',quote:'#printReport',application:'#creditPrintReport .credit-print-sheet',evaluation:'#evaluationPrintReport .evaluation-print-sheet',delivery:'#deliveryPrintReport .delivery-print-sheet',collection:'.collection-print-report .collection-print-sheet',preapplication:'.preapplication-print-report .preapplication-print-sheet','preapplication-v3':'.preapplication-v3-print-sheet','gestion-documental':'#gdocPrint .gdoc-sheet'};
  let dialog,frame,status,profile,sourceSnapshot=[],target='',generation=0,units='mm';
  const lengths=['width','height','top','right','bottom','left','signatureSpace'];
  function el(tag,attrs={},text){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n;}
- function load(){const fallback=target==='preapplication-v3'?{orientation:'landscape'}:{};try{return P.validate({...fallback,...JSON.parse(localStorage.getItem(P.storageKey+':'+target)||'{}')});}catch{return P.validate(fallback);}}
+ function load(){const fallback=target==='preapplication-v3'?{orientation:'landscape'}:target==='quote'?{signatureSpace:15}:{};try{return P.validate({...fallback,...JSON.parse(localStorage.getItem(P.storageKey+':'+target)||'{}')});}catch{return P.validate(fallback);}}
  function printCSS(){
   if(window.PrintStyleBundle){const sheet=new CSSStyleSheet();sheet.replaceSync(window.PrintStyleBundle);const fixed=[];function collect(rules){for(const rule of rules){if(rule.type===CSSRule.PAGE_RULE)continue;if(rule.type===CSSRule.MEDIA_RULE){if(rule.conditionText==='all'||rule.conditionText==='print')collect(rule.cssRules);}else fixed.push(rule.cssText);}}collect(sheet.cssRules);return fixed.join('\n');}
   const result=[];
@@ -49,7 +49,7 @@
   });
  }
  function fill(p){for(const [k,v]of Object.entries(p)){const input=dialog.querySelector(`[name="${k}"]`);if(input)input.value=lengths.includes(k)&&units==='in'?Number((v/25.4).toFixed(8)):v;}}
- function readProfile(){const p=Object.fromEntries(new FormData(dialog.querySelector('form')));if(units==='in')for(const key of lengths)p[key]=Number(p[key])*25.4;delete p.units;return P.validate(p);}
+ function readProfile(){const p=Object.fromEntries(new FormData(dialog.querySelector('form')));if(units==='in')for(const key of lengths)p[key]=Number((Number(p[key])*25.4).toFixed(6));for(const key of lengths)p[key]=Number(Number(p[key]).toFixed(6));delete p.units;return P.validate(p);}
  function fail(error){dialog.dataset.ready='false';status.textContent=error.message;dialog.querySelector('[data-op=print]').disabled=true;}
  async function printPrepared(){
   if(dialog?.dataset.ready!=='true')return;
@@ -132,6 +132,19 @@
  #optimalPages .op-signatures>[hidden]{display:none!important}
  #optimalPages .op-signatures :is(b,strong,small){font-size:${p.noteFont}pt!important}
  #optimalPages .op-number{display:${p.pageNumbers?'block':'none'}!important;text-align:right;font:8pt Arial!important;color:#52697b;border-top:1px solid #d5dce4;margin-top:3mm;padding-top:1mm;height:auto;min-height:4mm;line-height:1.2!important;box-sizing:border-box}
+ #optimalPages .op-body .print-hero p{margin:0!important}
+ #optimalPages .op-body .print-hero strong{font-size:20pt!important;line-height:1!important;margin:2pt 0!important}
+ #optimalPages .op-body .print-hero :is(span,small){line-height:1.1!important}
+ #optimalPages .op-body .print-summary dd{font-size:9pt!important;margin:0!important}
+ #optimalPages .op-body .print-table-section{margin:0!important;padding:0!important}
+ #optimalPages .op-body .print-hero{padding:5pt 0!important;margin:0!important}
+ #optimalPages .op-body .print-summary{margin:5pt 0!important;padding:0!important}
+ #optimalPages .op-body .print-summary>div{padding:4pt!important}
+ #optimalPages .op-body .print-parties{margin:4pt 0!important;padding:0!important}
+ #optimalPages .op-closing .print-validity{margin:5pt 0 0!important;padding:4pt!important}
+ #optimalPages .op-body .gdoc-table :is(th,td){padding:3pt 4pt!important;line-height:1.15!important}
+ #optimalPages .op-body .print-table-section :is(th,td){padding:1.5pt 4pt!important;line-height:1.1!important}
+ #optimalPages .op-body :is(.gdoc-table,.print-table-section table) tr{break-inside:avoid!important}
  #optimalPages table{width:100%!important;border-collapse:collapse!important;table-layout:auto!important;font-size:${p.tableFont}pt!important}
  #optimalPages :is(th,td){font-size:${p.tableFont}pt!important;overflow-wrap:anywhere;position:static!important}
  #optimalPages :is(.print-terms,.gdoc-note,.document-print-note){font-size:${p.noteFont}pt!important}
@@ -154,6 +167,10 @@
   const sigs=Array.from(source.querySelectorAll(signatures)).filter(n=>!n.closest('[hidden]'));
   const footers=Array.from(source.querySelectorAll('footer')).filter(n=>!header?.contains(n));
   const closing=d.createElement('div');closing.className='op-closing';
+  // Quote acceptance belongs with signatures, rather than in the flowing table body.
+  const validity=source.querySelector(':scope > .print-validity');
+  if(validity){closing.append(validity.cloneNode(true));validity.remove();}
+
   for(const sig of sigs){const clone=sig.cloneNode(true);clone.classList.add('op-signatures');closing.append(clone);sig.remove();}
   for(const footer of footers){const copy=footer.cloneNode(true);for(const span of copy.querySelectorAll('span'))if(/^\d+\s*\/\s*\d+$/.test(span.textContent.trim()))span.remove();closing.append(copy);footer.remove();}
   header?.remove();

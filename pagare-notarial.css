@@ -526,3 +526,6 @@
   .notarial-signatures small { margin-top: 2px; color: #333; font-size: 8pt; font-weight: 700; }
   .notarial-signatures .notary { width: 60%; }
 }
+@media screen {
+  .notarial-preview-panel .notarial-preview-pages.notarial-print-report.is-measuring { max-width:100%!important; box-sizing:border-box; }
+}

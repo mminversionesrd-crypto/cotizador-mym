@@ -16,14 +16,19 @@
     `<button type="button" data-system-tool="${id}"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}<span aria-hidden="true">↗</span></button>`).join('')}</div></section>`;
  }
  function followUps(){
-  let due=null;
+  let due=null, approvals=null, reviews=null;
   try{
    const today=window.PerformanceCore?.day();
-   if(today)due=window.OperationRepository?.list().filter(({crm})=>crm?.nextAction&&crm.due&&crm.due<=today&&
+   const operations=window.OperationRepository?.list()||[];
+   approvals=operations.filter(({crm})=>crm?.stage==='decision').length;
+   reviews=operations.filter(({crm})=>crm?.stage==='review').length;
+   if(today)due=operations.filter(({crm})=>crm?.nextAction&&crm.due&&crm.due<=today&&
     !['completed','rejected','cancelled','archived'].includes(crm.stage)).length;
   }catch{}
   const incidents=window.PerformanceWorkspace?.followUpSummary();
   const tiles=[
+   ['financing-crm','fa-circle-check','Pendientes de mi aprobación',approvals==null?'Abrir lista':approvals+' para decisión de José','decision'],
+   ['financing-crm','fa-user-check','Revisión de Jefry',reviews==null?'Abrir lista':reviews+' en revisión','review'],
    ['financing-crm','fa-clipboard-list','Gestiones de expedientes',due==null?'Abrir bandeja':due+' para hoy o vencidas','due'],
    ['performance-dashboard','fa-chart-line','Metas del equipo','Ventas y desembolsos por ejecutivo',''],
    ['performance-incidents','fa-flag','Incidencias',incidents?incidents.open+' pendientes · '+incidents.overdue+' vencidas':'Abrir lista de seguimiento','']
@@ -53,7 +58,7 @@
   const available=new Map(groups().map(group=>[group.id,group]));
   const links=(ids)=>ids.map(id=>available.get(id)).filter(Boolean).map(group=>areaButton(group.id,group.label,menuHints[group.id]||group.description)).join('');
   sidebar.innerHTML=`<div class="system-brand"><span><img src="LOGO%20M%26M.png" alt=""></span><div><b>M&amp;M Inversiones</b><small>Centro de financiamiento</small></div></div>
-   <nav aria-label="Áreas del centro">${areaButton('','Inicio general','Tu jornada de trabajo')}
+   <nav aria-label="Áreas del centro"><button type="button" data-system-find aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K Control+Shift+K"><span class="system-nav-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span><span class="system-nav-copy"><b>Buscar herramientas</b><small>Accesos rápidos</small></span></button>${areaButton('','Inicio general','Tu jornada de trabajo')}
     ${sections.map(([label,ids])=>`<small>${label}</small>${links(ids)}`).join('')}
     ${links([...available.keys()].filter(id=>!sections.some(([,ids])=>ids.includes(id))))}</nav>
    <footer><span class="system-user-avatar">${esc((user?.name||'L').slice(0,1))}</span><div>
@@ -72,11 +77,72 @@
  function showArea(id=''){const group=groups().find(g=>g.id===id);if(id&&!group)return;area=id;query='';subsection='process';currentTool=null;document.querySelectorAll('.workspace').forEach(w=>w.hidden=true);document.querySelector('#workspaceMenu').hidden=true;delete document.body.dataset.workspace;document.body.dataset.systemView='home';home.hidden=false;document.querySelector('.app-header h1').textContent='Centro de financiamiento';document.querySelectorAll('#applicationEntryBtn,#newQuoteBtn,#quoteHeaderSettingsBtn,#printBtn,#workspaceHomeBtn').forEach(el=>el.hidden=true);history.replaceState(null,'',location.pathname+location.search+'#inicio');render();closeMenu();window.scrollTo({top:0,behavior:'auto'});}
  const select=window.selectCotizadorWorkspace;
  window.selectCotizadorWorkspace=target=>{home.hidden=true;document.body.dataset.systemView='workspace';return select?.(target);};
- async function openTool(id,filter){const tool=groups().flatMap(g=>g.tools).find(t=>t.id===id);if(!tool)return;area=tool.group;currentTool=tool;closeMenu();if(tool.performanceView){if(filter==='office')window.PerformanceWorkspace.openOffice();else window.PerformanceWorkspace.open(tool.performanceView);nav();breadcrumbs();return;}if(filter==='due'&&tool.target==='financing-crm'){window.FinancingCRM.open({due:'attention'});nav();breadcrumbs();return;}if(tool.documentKind){window.DocumentManagement.open(tool.documentKind);nav();breadcrumbs();return;}if(tool.href){location.href=tool.href;return;}await window.selectCotizadorWorkspace(tool.target);if(tool.target==='crm'&&tool.tab)window.CRMUI.navigate(tool.tab,{stage:tool.stage});if(tool.target==='collections'&&tool.tab)window.PortfolioDesk.navigate(tool.tab);if(tool.launch==='manual')document.querySelector('[data-entry-launch]')?.click();if(tool.click)document.getElementById(tool.click)?.click();nav();breadcrumbs();}
+ async function openTool(id,filter){const tool=groups().flatMap(g=>g.tools).find(t=>t.id===id);if(!tool)return;area=tool.group;currentTool=tool;closeMenu();if(tool.checklist){window.DossierChecklist.open();nav();breadcrumbs();return;}if(tool.performanceView){if(filter==='office')window.PerformanceWorkspace.openOffice();else window.PerformanceWorkspace.open(tool.performanceView);nav();breadcrumbs();return;}if(['due','decision','review'].includes(filter)&&tool.target==='financing-crm'){window.FinancingCRM.open(filter==='due'?{due:'attention'}:{stage:filter});nav();breadcrumbs();return;}if(tool.documentKind){window.DocumentManagement.open(tool.documentKind);nav();breadcrumbs();return;}if(tool.href){location.href=tool.href;return;}await window.selectCotizadorWorkspace(tool.target);if(tool.target==='crm'&&tool.tab)window.CRMUI.navigate(tool.tab,{stage:tool.stage});if(tool.target==='collections'&&tool.tab)window.PortfolioDesk.navigate(tool.tab);if(tool.launch==='manual')document.querySelector('[data-entry-launch]')?.click();if(tool.click)document.getElementById(tool.click)?.click();nav();breadcrumbs();}
  function error(e){window.CRMUI?.toast(e.message||'No se pudo abrir la opción.');}
  [sidebar,home,crumb].forEach(el=>el.addEventListener('click',event=>{const areaButton=event.target.closest('[data-system-area]'),tool=event.target.closest('[data-system-tool]');if(event.target.closest('[data-system-section]')){subsection=event.target.closest('[data-system-section]').dataset.systemSection;render();return;}if(event.target.closest('[data-system-find]'))focusSearch();else if(areaButton)showArea(areaButton.dataset.systemArea);else if(tool)openTool(tool.dataset.systemTool,tool.dataset.systemFilter).catch(error);else if(event.target.closest('[data-system-logout]')){if(Client.pending){error(new Error('Guarda los cambios de la solicitud antes de cerrar sesión.'));return;}Client.logout().catch(error);}}));
- function focusSearch(){if(home.hidden||area)showArea();home.querySelector('#systemSearch')?.focus();}
- document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();focusSearch();}});
+ const palette=document.createElement('dialog');
+ palette.className='system-palette';
+ palette.setAttribute('aria-labelledby','systemPaletteTitle');
+ palette.innerHTML=`<header><h2 id="systemPaletteTitle">Ir a una herramienta</h2><button type="button" data-palette-close aria-label="Cerrar">Esc</button></header>
+   <input type="search" aria-label="Buscar herramientas" placeholder="Busca cotizador, expedientes, metas…">
+   <div class="system-palette-options"></div><footer>↑ ↓ para elegir · Enter para abrir</footer>`;
+ document.body.append(palette);
+ const paletteInput=palette.querySelector('input'), paletteOptions=palette.querySelector('.system-palette-options');
+ const shortcuts=['quote','financing-crm','new-operation','performance-results','performance-dashboard','performance-incidents'];
+ let paletteIndex=0, paletteOrigin;
+ function paletteRender(){
+  const query=paletteInput.value.trim();
+  const tools=groups().flatMap(group=>group.tools.map(tool=>({...tool,groupLabel:group.label})));
+  const results=query?Nav.search(query,role()).filter(tool=>tools.some(item=>item.id===tool.id)):
+    shortcuts.map(id=>tools.find(tool=>tool.id===id)).filter(Boolean);
+  paletteIndex=0;
+  const rows=(items)=>items.map(tool=>`<button type="button" data-palette-tool="${esc(tool.id)}"><span><b>${esc(tool.label)}</b><small>${esc(tool.groupLabel)}</small></span><span aria-hidden="true">↗</span></button>`).join('');
+  paletteOptions.innerHTML=query
+   ? (results.length?`<h3>Resultados</h3>${rows(results)}`:'<p>No encontramos herramientas para esa búsqueda.</p>')
+   : `<h3>Accesos frecuentes</h3>${rows(results)}<h3>Decisiones y revisiones</h3>
+      <button type="button" data-palette-tool="financing-crm" data-palette-filter="decision"><span><b>Pendientes de mi aprobación</b><small>Bandeja de operaciones</small></span><span aria-hidden="true">↗</span></button>
+      <button type="button" data-palette-tool="financing-crm" data-palette-filter="review"><span><b>Revisión de Jefry</b><small>Bandeja de operaciones</small></span><span aria-hidden="true">↗</span></button>`;
+  paletteOptions.scrollTop=0;
+  paletteHighlight();
+ }
+ const paletteButtons=()=>[...paletteOptions.querySelectorAll('button')];
+ function paletteHighlight(){
+  paletteButtons().forEach((button,index)=>button.classList.toggle('is-selected',index===paletteIndex));
+ }
+ function focusSearch(){
+  if(palette.open||document.querySelector('dialog[open]')||document.body.classList.contains('plan-modal-open'))return;
+  paletteOrigin=document.activeElement;
+  closeMenu();
+  paletteInput.value='';
+  paletteRender();
+  palette.showModal();
+  paletteInput.focus();
+ }
+ paletteInput.addEventListener('input',paletteRender);
+ palette.addEventListener('close',()=>paletteOrigin?.focus());
+ palette.addEventListener('click',event=>{
+  if(event.target.closest('[data-palette-close]'))palette.close();
+  const button=event.target.closest('[data-palette-tool]');
+  if(button){palette.close();openTool(button.dataset.paletteTool,button.dataset.paletteFilter).catch(error);}
+ });
+ palette.addEventListener('keydown',event=>{
+  if(event.target!==paletteInput)return;
+  const items=paletteButtons();
+  if(!items.length)return;
+  if(event.key==='Enter'){event.preventDefault();items[paletteIndex].click();return;}
+  if(event.key!=='ArrowDown'&&event.key!=='ArrowUp')return;
+  event.preventDefault();
+  paletteIndex=(paletteIndex+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;
+  paletteHighlight();
+  items[paletteIndex].scrollIntoView({block:'nearest'});
+ });
+ document.addEventListener('keydown',event=>{
+  if(!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='k')return;
+  if(palette.open){event.preventDefault();palette.close();return;}
+  if(document.querySelector('dialog[open]')||document.body.classList.contains('plan-modal-open'))return;
+  event.preventDefault();
+  focusSearch();
+ },{capture:true});
  let searchTimer;home.addEventListener('input',event=>{if(event.target.id!=='systemSearch')return;const value=event.target.value,pos=event.target.selectionStart;clearTimeout(searchTimer);searchTimer=setTimeout(()=>{query=value;render();const input=home.querySelector('#systemSearch');input.focus();input.setSelectionRange(pos,pos);},180);});
  toggle.addEventListener('click',()=>{if(document.body.classList.contains('system-menu-open')){closeMenu();return;}document.body.classList.add('system-menu-open');sidebar.inert=false;shell.inert=mobile.matches;toggle.setAttribute('aria-expanded','true');shade.hidden=false;sidebar.querySelector('nav button')?.focus();});shade.addEventListener('click',closeMenu);document.addEventListener('keydown',event=>{if(!mobile.matches||!document.body.classList.contains('system-menu-open'))return;if(event.key==='Escape'){closeMenu();event.preventDefault();}if(event.key==='Tab'){const nodes=[...sidebar.querySelectorAll('button:not([disabled])'),toggle],first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});mobile.addEventListener('change',closeMenu);closeMenu();
  document.querySelector('#workspaceHomeBtn').addEventListener('click',()=>showArea());

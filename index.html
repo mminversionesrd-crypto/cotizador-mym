@@ -7,20 +7,20 @@
     <title>Centro de financiamiento M&amp;M</title>
     <link rel="manifest" href="app.webmanifest">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261026-vfx3">
-  <link rel="stylesheet" href="pagare-notarial.css?v=20261015-print10">
+    <link rel="stylesheet" href="styles.css?v=20261113-quote-workspace">
+  <link rel="stylesheet" href="pagare-notarial.css?v=20261119-print-audit">
     <link rel="stylesheet" href="menu-empresarial.css?v=20261012-quoteux1">
     <link rel="stylesheet" href="calculadora-express.css?v=20261105-term-visibility">
-    <link rel="stylesheet" href="quote-reference.css?v=20261012-reference1">
+    <link rel="stylesheet" href="quote-reference.css?v=20261113-proportions">
     <link rel="stylesheet" href="pagare-privado.css?v=20261026-print1">
     <link rel="stylesheet" href="ultimate-ui.css?v=20261013-1">
     <link rel="stylesheet" href="operation-workbench.css?v=20261013-1">
-    <link rel="stylesheet" href="system-home.css?v=20261110-centro">
+    <link rel="stylesheet" href="system-home.css?v=20261119-details">
   <link rel="stylesheet" href="bank-dashboard.css?v=20261022-crm1">
-<link rel="stylesheet" href="financing-crm.css?v=20261022-crm1">
+<link rel="stylesheet" href="financing-crm.css?v=20261113-crm-motion">
 <link rel="stylesheet" href="performance.css?v=20261110-office">
 <link rel="stylesheet" href="document-management.css?v=20261027-footer4">
-<link rel="stylesheet" href="document-engine/optimal-print.css?v=20261104-optimal-6"></head>
+<link rel="stylesheet" href="document-engine/optimal-print.css?v=20261119-print-audit"></head>
   <body>
     <a class="skip-link" href="#workspaceMenu">Saltar al contenido principal</a>
     <main class="app-shell">
@@ -180,7 +180,7 @@
           <select class="visually-hidden" id="productName" aria-label="Producto a financiar">
               <option value="Préstamo personal">Préstamo personal</option>
               <option value="Préstamo comercial">Préstamo comercial</option>
-              <option value="Préstamo prendario">Préstamo prendario</option>
+              <option value="Préstamo prendario">Préstamo prendario</option><option value="Préstamo hipotecario">Préstamo hipotecario</option>
               <option value="Smartphone">Smartphone</option>
               <option value="Electrodoméstico">Electrodoméstico</option>
               <option value="Motocicleta" selected>Motocicleta</option>
@@ -190,7 +190,8 @@
             <details class="product-menu" id="productMenu">
               <summary><span class="selected-product"><i class="fa-solid fa-motorcycle" id="selectedProductIcon"></i><span><b id="selectedProductName">Motocicleta</b><small id="selectedProductMeta">Vehículo</small></span></span><i class="fa-solid fa-chevron-down"></i></summary>
               <div class="product-picker" id="productPicker" role="group" aria-label="Selecciona el producto a financiar">
-                <button class="product-tile" type="button" data-product="Préstamo personal"><i class="fa-solid fa-hand-holding-dollar"></i><span>Préstamo<small>Personal</small></span></button>
+                <button class="product-tile" type="button" data-product="Préstamo hipotecario"><i class="fa-solid fa-house"></i><span>Préstamo hipotecario<small>Garantía inmobiliaria</small></span></button>
+              <button class="product-tile" type="button" data-product="Préstamo personal"><i class="fa-solid fa-hand-holding-dollar"></i><span>Préstamo<small>Personal</small></span></button>
                 <button class="product-tile" type="button" data-product="Préstamo comercial"><i class="fa-solid fa-briefcase"></i><span>Préstamo<small>Comercial</small></span></button>
                 <button class="product-tile" type="button" data-product="Préstamo prendario"><i class="fa-solid fa-shield-halved"></i><span>Préstamo<small>Prendario</small></span></button>
                 <button class="product-tile" type="button" data-product="Smartphone"><i class="fa-solid fa-mobile-screen-button"></i><span>Smartphone<small>Equipo móvil</small></span></button>
@@ -199,23 +200,26 @@
               </div>
             </details>
           </fieldset>
-          <details class="compact-disclosure product-details-disclosure" id="productDetailsDisclosure">
-            <summary><span><i class="fa-solid fa-pen-ruler"></i> Detalles del producto</span><small id="productDetailSummary">Agregar detalles</small><i class="fa-solid fa-chevron-down"></i></summary>
-            <section class="product-details" id="productDetails" aria-live="polite"></section>
-          </details>
-
+          <details class="quote-edit quote-edit-amounts">
+            <summary><span id="quoteAmountSectionTitle">Datos del artículo</span><small data-quote-summary="amounts"></small></summary>
+            <div class="quote-edit-body">
           <div class="currency-row operation-amounts">
             <label>
-              Precio del artículo
-              <span class="currency-input"><b>RD$</b><input id="productAmount" type="number" min="0" step="500" value="60000"></span>
+              <span id="quoteAmountLabel">Precio del artículo</span>
+              <span class="currency-input"><b>RD$</b><input id="productAmount" type="number" min="0" step="0.01" value="60000"></span>
             </label>
-            <label>
+            <label id="quoteInitialField">
               Inicial
-              <span class="currency-input"><b>RD$</b><input id="downPayment" type="number" min="0" step="500" value="10000"></span>
+              <span class="currency-input"><b>RD$</b><input id="downPayment" type="number" min="0" step="0.01" value="10000"></span>
             </label>
             <div class="calculated-field"><span>Monto a financiar</span><strong id="formFinancedAmount">RD$50,000.00</strong><small>Precio menos inicial</small></div>
           </div>
-          <div class="initial-note"><span id="downPercent">17%</span> del precio <em id="minimumDownNote">Inicial mínimo según producto</em></div>
+          <div class="initial-note" id="quoteInitialNote"><span id="downPercent">17%</span> del precio <em id="minimumDownNote">Inicial mínimo según producto</em></div>
+              <section class="product-details" id="productDetails"></section>
+              <span id="productDetailSummary" hidden></span>
+              <button type="button" class="quiet-btn quote-edit-save">Guardar</button>
+            </div>
+          </details>
           <aside class="preserve-values-note"><span><i class="fa-solid fa-circle-info"></i><b>Tus valores se conservan al cambiar de producto</b><small id="recommendedConditionsText">Consulta las condiciones recomendadas sin sustituir tus datos.</small></span><button class="quiet-btn" id="applyRecommendedConditionsBtn" type="button"><i class="fa-solid fa-rotate"></i> Usar condiciones recomendadas</button></aside>
 
           <section class="party-capture" aria-labelledby="clientFieldsTitle">
@@ -269,32 +273,38 @@
 
           <fieldset class="choice-field compact-choice quote-input-group quote-input-group--conditions" data-quote-step-panel="1" hidden>
             <legend><span>02</span><span><b>Condiciones del pago</b><small>Configura calendario, tasa, frecuencia y cargos.</small></span></legend>
-            <section class="condition-block condition-block--schedule" aria-labelledby="scheduleBlockTitle">
+            <section class="condition-block condition-block--schedule" aria-labelledby="scheduleBlockTitle"><details class="quote-edit"><summary><span>Calendario del plan</span><small data-quote-summary="scheduleBlockTitle"></small></summary><div class="quote-edit-body">
               <div class="condition-block__heading"><div><i class="fa-regular fa-calendar"></i><span><b id="scheduleBlockTitle">Calendario del plan</b><small>Escribe el plazo o utiliza un atajo</small></span></div><em id="termRangeNote">Permitido: 6 a 36 meses</em></div>
               <div class="term-date-grid">
-                <label id="quoteMonthsField">Plazo en meses <span class="term-input"><input id="termSelect" type="number" min="6" max="36" step="1" value="12" inputmode="numeric" aria-label="Plazo en meses"><b>meses</b></span></label>
+                <label id="quoteMonthsField">Plazo en meses <span class="term-input"><input id="termSelect" type="number" min="1" max="36" step="1" value="12" inputmode="numeric" aria-label="Plazo en meses"><b>meses</b></span></label>
                 <label>Primera cuota <input id="firstPaymentDate" type="date"></label>
               </div>
               <div class="quick-terms"><span>Atajos rápidos</span><div class="term-picker" id="termPicker"></div></div>
               <p class="calendar-note" id="calendarNote">Las fechas se generan automáticamente según la frecuencia elegida.</p>
-            </section>
-            <section class="condition-block" aria-labelledby="rateBlockTitle">
+            <button type="button" class="quiet-btn quote-edit-save">Guardar</button></div></details></section>
+            <section class="condition-block" aria-labelledby="rateBlockTitle"><details class="quote-edit"><summary><span>Tasa y frecuencia</span><small data-quote-summary="rateBlockTitle"></small></summary><div class="quote-edit-body">
               <div class="condition-block__heading"><div><i class="fa-solid fa-percent"></i><span><b id="rateBlockTitle">Tasa y frecuencia</b><small>Define cómo se calculará y dividirá la cuota</small></span></div></div>
               <div class="conditions-grid conditions-grid--rate">
                 <label>Tipo de tasa<select id="rateType"><option value="simple" selected>Interés simple</option><option value="monthly">Mensual</option><option value="effectiveAnnual">Efectiva anual</option><option value="nominalAnnual">Nominal anual</option></select></label>
-                <label><span id="rateLabel">Tasa simple mensual %</span><span class="rate-input"><input id="monthlyRate" type="number" min="0" step="0.01" value="3"><b>%</b></span></label>
+                <label><span id="rateLabel">Tasa simple mensual %</span><span class="rate-input"><input id="monthlyRate" type="number" min="0" max="100" step="0.01" value="3"><b>%</b></span></label>
                 <div class="frequency-control"><span>Frecuencia de pago</span><div class="frequency-picker"><button class="frequency-chip active" type="button" data-frequency="monthly">Mensual</button><button class="frequency-chip" type="button" data-frequency="biweekly">Quincenal</button><button class="frequency-chip" type="button" data-frequency="weekly">Semanal</button></div></div>
               </div>
               <p class="rate-help" id="rateHelp">Se aplica una tasa simple mensual durante el plazo seleccionado.</p>
-            </section>
-            <section class="quote-subsection quote-charge-fields" aria-labelledby="chargeFieldsTitle">
+            <button type="button" class="quiet-btn quote-edit-save">Guardar</button></div></details></section>
+            <section class="quote-subsection quote-charge-fields" aria-labelledby="chargeFieldsTitle"><details class="quote-edit"><summary><span>Cargos opcionales</span><small data-quote-summary="chargeFieldsTitle"></small></summary><div class="quote-edit-body">
               <div class="quote-subsection__heading"><span><i class="fa-solid fa-receipt"></i></span><div><b id="chargeFieldsTitle">Cargos opcionales</b><small>Solo se suman cuando tienen un valor mayor que cero</small></div></div>
               <div class="optional-fields-grid">
                 <label>Legalización %<input id="legalRate" type="number" min="0" step="0.01" value="0"></label>
-                <label>Adicional RD$<input id="extraFee" type="number" min="0" step="100" value="0"></label>
+                <label>Adicional RD$<input id="extraFee" type="number" min="0" step="0.01" value="0"></label>
               </div>
               <button class="text-action rule-action" id="openRulesBtn" type="button"><i class="fa-solid fa-gear"></i> Configurar reglas de <span id="ruleActionProduct">Motocicleta</span></button>
-            </section>
+            <button type="button" class="quiet-btn quote-edit-save">Guardar</button></div></details></section>
+            <details class="quote-edit" id="quoteCollateralSection" hidden>
+              <summary><span id="quoteCollateralTitle">Datos de la garantía</span><small id="quoteCollateralSummary"></small></summary>
+              <div class="quote-edit-body"><div id="quoteCollateralFields"></div>
+                <button type="button" class="quiet-btn quote-edit-save">Guardar</button>
+              </div>
+            </details>
           </fieldset>
 
           <section class="quote-input-group quote-review-step" data-quote-step-panel="2" hidden aria-labelledby="reviewGroupTitle">
@@ -315,7 +325,7 @@
 
         <section class="proposal-preview" aria-label="Propuesta en vivo">
           <div class="proposal-topline">
-            <h2>Propuesta comercial</h2>
+            <h2>Vista previa de la cotización</h2>
             <span class="quote-status"><i class="fa-solid fa-circle-check"></i> Cálculo verificado</span>
             <span class="visually-hidden" id="quoteHeading">Cotización de motocicleta</span>
             <span class="visually-hidden" id="quoteReference">BORRADOR</span>
@@ -610,8 +620,8 @@
         <header><div class="evaluation-print-brand"><img src="LOGO%20M%26M.png" alt="M&M Inversiones"><img src="LOGO%20VEGAMOTORS.png" alt="VegaMotors"></div><span id="evaluationPrintReference"></span></header>
         <div class="evaluation-print-title"><span>Informe de verificación presencial</span><h1>FICHA DE EVALUACIÓN DE CAMPO</h1><p>Resumen estructurado para análisis y decisión de crédito</p></div>
         <ul class="evaluation-print-credit" id="evaluationPrintCredit"></ul>
-        <section class="evaluation-person-print"><h2>01 · SOLICITANTE / DEUDOR</h2><div class="evaluation-person-body"><figure id="evaluationPrintDebtorPhotoFigure"><img id="evaluationPrintDebtorPhoto" alt="Cédula frontal del deudor"><figcaption>Cédula frontal del deudor</figcaption></figure><div class="evaluation-person-information"><p class="evaluation-person-location" id="evaluationPrintDebtorLocation"></p><dl class="evaluation-person-details" id="evaluationPrintDebtorDetails"></dl><section class="evaluation-credit-print"><h3>DataCrédito y capacidad de pago</h3><dl id="evaluationPrintDebtorCredit"></dl></section><p class="evaluation-person-observations" id="evaluationPrintDebtorReport"></p></div></div></section>
-        <section class="evaluation-person-print" id="evaluationPrintCoDebtorSection" hidden><h2>02 · CO-SOLICITANTE / CODEUDOR</h2><div class="evaluation-person-body"><figure id="evaluationPrintCoDebtorPhotoFigure"><img id="evaluationPrintCoDebtorPhoto" alt="Cédula frontal del codeudor"><figcaption>Cédula frontal del codeudor</figcaption></figure><div class="evaluation-person-information"><p class="evaluation-person-location" id="evaluationPrintCoDebtorLocation"></p><dl class="evaluation-person-details" id="evaluationPrintCoDebtorDetails"></dl><section class="evaluation-credit-print"><h3>DataCrédito y capacidad de pago</h3><dl id="evaluationPrintCoDebtorCredit"></dl></section><p class="evaluation-person-observations" id="evaluationPrintCoDebtorReport"></p></div></div></section>
+        <section class="evaluation-person-print"><h2>01 · SOLICITANTE / DEUDOR</h2><div class="evaluation-person-body"><figure id="evaluationPrintDebtorPhotoFigure"><img id="evaluationPrintDebtorPhoto" alt="Cédula frontal del deudor"><figcaption>Cédula frontal del deudor</figcaption></figure><div class="evaluation-person-information"><p class="evaluation-person-location" id="evaluationPrintDebtorLocation"></p><div class="evaluation-print-id"><span>Cédula</span><strong id="evaluationPrintDebtorId"></strong></div><dl class="evaluation-person-details" id="evaluationPrintDebtorDetails"></dl><section class="evaluation-credit-print"><h3>DataCrédito y capacidad de pago</h3><dl id="evaluationPrintDebtorCredit"></dl></section><p class="evaluation-person-observations" id="evaluationPrintDebtorReport"></p></div></div></section>
+        <section class="evaluation-person-print" id="evaluationPrintCoDebtorSection" hidden><h2>02 · CO-SOLICITANTE / CODEUDOR</h2><div class="evaluation-person-body"><figure id="evaluationPrintCoDebtorPhotoFigure"><img id="evaluationPrintCoDebtorPhoto" alt="Cédula frontal del codeudor"><figcaption>Cédula frontal del codeudor</figcaption></figure><div class="evaluation-person-information"><p class="evaluation-person-location" id="evaluationPrintCoDebtorLocation"></p><div class="evaluation-print-id"><span>Cédula</span><strong id="evaluationPrintCoDebtorId"></strong></div><dl class="evaluation-person-details" id="evaluationPrintCoDebtorDetails"></dl><section class="evaluation-credit-print"><h3>DataCrédito y capacidad de pago</h3><dl id="evaluationPrintCoDebtorCredit"></dl></section><p class="evaluation-person-observations" id="evaluationPrintCoDebtorReport"></p></div></div></section>
         <section class="evaluation-print-result"><h2>CONCLUSIÓN DEL EVALUADOR</h2><p id="evaluationPrintOutcome"></p></section><section class="evaluation-print-handwritten"><b>Notas y anexos levantados en campo:</b><span></span><span></span><span></span></section>
         <section class="evaluation-print-signatures"><div><span></span><small>Firma del evaluador</small><b id="evaluationPrintEvaluator">Evaluador</b></div><div><span></span><small>Firma del solicitante</small><b id="evaluationPrintDebtor">Solicitante</b></div><div id="evaluationPrintCoDebtorSignature"><span></span><small>Firma del co-solicitante</small><b id="evaluationPrintCoDebtor">Co-solicitante</b></div></section>
       </article>
@@ -705,7 +715,11 @@
           <button id="modalAmortizationTab" type="button" role="tab" aria-selected="false" aria-controls="modalAmortizationPanel"><i class="fa-solid fa-table-list"></i><span><b>Tabla de amortización</b><small>Capital, interés y balance</small></span></button>
         </div>
         <section class="plan-dialog__schedule" id="modalPlansPanel" role="tabpanel" aria-labelledby="modalPlansTab">
-          <div><h3>Planes disponibles</h3><span id="planOptionsLabel">Comparación por plazo y frecuencia</span></div>
+          <div><h3>Plazos para imprimir</h3><span id="planOptionsLabel">Comparación por plazo y frecuencia</span></div>
+          <div class="plan-print-range" role="group" aria-label="Rango de meses para imprimir">
+            <label>Desde<select id="printPlanFrom"></select></label>
+            <label>Hasta<select id="printPlanTo"></select></label>
+          </div>
           <div class="plan-dialog__table-wrap"><table><thead><tr><th>Plazo</th><th>Mensual</th><th>Quincenal</th><th>Semanal</th></tr></thead><tbody id="planOptionsBody"></tbody></table></div>
         </section>
         <section class="plan-dialog__schedule" id="modalAmortizationPanel" role="tabpanel" aria-labelledby="modalAmortizationTab" hidden>
@@ -753,16 +767,16 @@
   <script src="document-engine/document-layout-contract.js?v=20261015-layout5"></script>
   <script src="document-engine/notarial-fonts.js?v=20261015-layout8"></script>
   <script src="document-engine/notarial-debtors.js?v=20261015-double1"></script>
-  <script src="pagare-notarial.js?v=20261015-double1"></script>
+  <script src="pagare-notarial.js?v=20261119-print-audit"></script>
     <script src="preapplication-core.js?v=20261009-codeudor1"></script>
     <script src="operation-core.js?v=20261013-1"></script>
-    <script src="operation-repository.js?v=20261110-performance"></script>
+    <script src="operation-repository.js?v=20261113-team-route"></script>
     <script src="product-rules.js?v=20261013-1"></script>
     <script src="operation-calculators.js?v=20261013-1"></script>
     <script src="collateral-evaluation.js?v=20261013-1"></script>
     <script src="product-flows.js?v=20261013-1"></script>
     <script src="document-center.js?v=20261013-1"></script>
-    <script src="app.js?v=20261105-weekly"></script>
+    <script src="app.js?v=20261113-quote-workspace"></script>
     <script src="pagare-privado.js?v=20261026-print1"></script>
     <script src="calculadora-express.js?v=20261105-weekly"></script>
     <script src="operation-workbench.js?v=20261022-crm1"></script>
@@ -773,17 +787,19 @@
         navigator.serviceWorker.register("./service-worker.js").catch(() => {});
       }
     </script>
-  <script src="system-navigation.js?v=20261110-centro"></script>
-<script src="financing-crm-core.js?v=20261022-crm1"></script>
-<script src="financing-crm.js?v=20261110-centro"></script>
+  <script src="system-navigation.js?v=20261119-checklist"></script>
+<script src="financing-crm-core.js?v=20261113-team-route"></script>
+<script src="financing-crm.js?v=20261113-crm-desk"></script>
 <script src="financing-form-bridge.js?v=20261022-crm1"></script>
 <script src="bank-dashboard.js?v=20261022-crm1"></script>
 <script src="document-management-core.js?v=20261027-footer4"></script>
 <script src="document-management-finance.js?v=20261027-footer4"></script>
 <script src="document-management-templates.js?v=20261027-footer4"></script>
-<script src="document-management.js?v=20261027-footer4"></script>
+<script src="motorcycle-individual.js?v=20261119"></script>
+<script src="document-management.js?v=20261119-individual"></script>
 <script src="performance-core.js?v=20261110-audit"></script>
-<script src="performance.js?v=20261110-audit"></script>
-<script src="system-home.js?v=20261110-office"></script>
-<script src="document-engine/print-style-bundle.js?v=20261104-optimal-6"></script><script src="document-engine/print-profiles.js?v=20261104-optimal-6"></script><script src="document-engine/optimal-print.js?v=20261104-optimal-6"></script></body>
+<script src="performance.js?v=20261113-team-route"></script>
+<script src="dossier-checklist.js?v=20261119-details"></script>
+<script src="system-home.js?v=20261119-checklist"></script>
+<script src="document-engine/print-style-bundle.js?v=20261119-print-audit"></script><script src="document-engine/print-profiles.js?v=20261119-print-audit"></script><script src="document-engine/optimal-print.js?v=20261119-print-audit"></script></body>
 </html>
