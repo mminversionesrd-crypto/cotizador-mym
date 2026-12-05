@@ -3,12 +3,12 @@
  'use strict';
  const P=window.PrintProfiles;
  const nativePrint=window.print.bind(window);
- const signatures='.print-signatures,.delivery-letter-signatures,.delivery-print-signatures,.credit-print-signatures,.evaluation-print-signatures,.collection-print-signatures,.collection-print-promise>div,.preapplication-print-signatures,.preapplication-v3-print-signatures,.document-print-signatures,.gdoc-signatures,.checklist-print-executive';
- const map={'motorcycle-individual':'#motorcycleIndividualReport .gdoc-sheet','dossier-checklist':'#checklistPrintReport .checklist-print-sheet',quote:'#printReport',application:'#creditPrintReport .credit-print-sheet',evaluation:'#evaluationPrintReport .evaluation-print-sheet',delivery:'#deliveryPrintReport .delivery-print-sheet',collection:'.collection-print-report .collection-print-sheet',preapplication:'.preapplication-print-report .preapplication-print-sheet','preapplication-v3':'.preapplication-v3-print-sheet','gestion-documental':'#gdocPrint .gdoc-sheet'};
+ const signatures='.print-signatures,.delivery-letter-signatures,.delivery-print-signatures,.credit-print-signatures,.evaluation-print-signatures,.collection-print-signatures,.collection-print-promise>div,.preapplication-print-signatures,.preapplication-v3-print-signatures,.document-print-signatures,.gdoc-signatures,.vdoc-signatures,.checklist-print-executive';
+ const map={'credit-authorization':'#vehicleDocumentsReport .vdoc-authorization-sheet','vehicle-documents':'#vehicleDocumentsReport .vdoc-sheet','transfer-checklist':'#transferChecklistReport .transfer-print-sheet','motorcycle-individual':'#motorcycleIndividualReport .gdoc-sheet','dossier-checklist':'#checklistPrintReport .checklist-print-sheet',quote:'#printReport',application:'#creditPrintReport .credit-print-sheet',evaluation:'#evaluationPrintReport .evaluation-print-sheet',delivery:'#deliveryPrintReport .delivery-print-sheet',collection:'.collection-print-report .collection-print-sheet',preapplication:'.preapplication-print-report .preapplication-print-sheet','preapplication-v3':'.preapplication-v3-print-sheet','gestion-documental':'#gdocPrint .gdoc-sheet'};
  let dialog,frame,status,profile,sourceSnapshot=[],target='',generation=0,units='mm';
  const lengths=['width','height','top','right','bottom','left','signatureSpace'];
  function el(tag,attrs={},text){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n;}
- function load(){const fallback=target==='preapplication-v3'?{orientation:'landscape'}:target==='quote'?{signatureSpace:15}:{};try{return P.validate({...fallback,...JSON.parse(localStorage.getItem(P.storageKey+':'+target)||'{}')});}catch{return P.validate(fallback);}}
+ function load(){const fallback=target==='preapplication-v3'?{orientation:'landscape'}:target==='quote'?{signatureSpace:15}:target==='credit-authorization'?{fontFamily:'Myriad Pro',lineHeight:1.5}:{};try{return P.validate({...fallback,...JSON.parse(localStorage.getItem(P.storageKey+':'+target)||'{}'),...(['vehicle-documents','credit-authorization'].includes(target)?{fontFamily:'Myriad Pro'}:{})});}catch{return P.validate(fallback);}}
  function printCSS(){
   if(window.PrintStyleBundle){const sheet=new CSSStyleSheet();sheet.replaceSync(window.PrintStyleBundle);const fixed=[];function collect(rules){for(const rule of rules){if(rule.type===CSSRule.PAGE_RULE)continue;if(rule.type===CSSRule.MEDIA_RULE){if(rule.conditionText==='all'||rule.conditionText==='print')collect(rule.cssRules);}else fixed.push(rule.cssText);}}collect(sheet.cssRules);return fixed.join('\n');}
   const result=[];
@@ -42,7 +42,7 @@
   dialog.addEventListener('close',()=>{generation++;window.dispatchEvent(new Event('afterprint'));});
   dialog.addEventListener('click',async e=>{const action=e.target.closest('[data-op]')?.dataset.op;if(!action)return;
    if(action==='close'){dialog.close();return;}
-   if(action==='reset'){fill(P.validate());await rebuild();return;}
+   if(action==='reset'){fill(P.validate(target==='credit-authorization'?{fontFamily:'Myriad Pro',lineHeight:1.5}:{}));await rebuild();return;}
    if(action==='print'){await printPrepared();return;}
    if(action==='save'){try{const valid=readProfile();localStorage.setItem(P.storageKey+':'+target,JSON.stringify(valid));await rebuild();}catch(error){fail(error);}return;}
    await rebuild();
@@ -102,6 +102,7 @@
    const pages=Array.from(output.querySelectorAll('.op-page'));
    pages.forEach((page,i)=>page.querySelector('.op-number').textContent=`${i+1} / ${pages.length}`);
    if(!pages.length)throw Error('No hay páginas para imprimir.');
+   if(['vehicle-documents','credit-authorization'].includes(target)&&pages.length!==1)throw Error('Este documento debe ocupar una sola hoja. Revisa la extensión de los textos o restaura el perfil Carta antes de imprimir. No se ha recortado información.');
    for(const page of pages){const flow=page.querySelector('.op-body');if(flow.scrollHeight>flow.clientHeight+2||page.scrollHeight>page.clientHeight+2||page.scrollWidth>page.clientWidth+2)throw Error('El contenido excede el área útil. Amplía el papel o revisa los textos y márgenes.');}
    for(const page of pages){for(const [key,selector]of [['header','.op-header'],['body','.op-body'],['closing','.op-closing']])page.style.setProperty('--op-'+key+'-height',page.querySelector(selector).getBoundingClientRect().height+'px');}
    if(version!==generation)return;
@@ -236,7 +237,7 @@
   event.preventDefault();
   if(dialog?.open){printPrepared();return;}
   const workspace=document.body.dataset.workspace;
-  const buttons={quote:'#sidebarPlanBtn',application:'#printApplicationBtn',evaluation:'#printEvaluationBtn',delivery:'#printDeliveryBtn',collection:'#printCollectionBtn',preapplication:'#printPreApplicationBtn','document-management':'[data-gdoc-action=print]'};
+  const buttons={quote:'#sidebarPlanBtn',application:'#printApplicationBtn',evaluation:'#printEvaluationBtn',delivery:'#printDeliveryBtn',collection:'#printCollectionBtn','transfer-checklist':'#transferChecklistForm [type=submit]',preapplication:'#printPreApplicationBtn','document-management':document.querySelector('#vehicleDocumentsWorkspace:not([hidden])')?'[data-vdoc-print]':'[data-gdoc-action=print]'};
   const button=document.querySelector(buttons[workspace]||(workspace?'#documentWorkspace-'+CSS.escape(workspace)+' [data-print]':'#printQuote'));
   if(button)button.click();else window.print();
  }});

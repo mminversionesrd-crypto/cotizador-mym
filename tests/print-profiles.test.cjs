@@ -1,0 +1,4 @@
+const test=require('node:test');const assert=require('node:assert/strict');const P=require('../document-engine/print-profiles.js');
+test('Carta y A4 con orientación y márgenes independientes',()=>{assert.equal(P.validate().height,279.4);assert.equal(P.validate({paper:'A4',orientation:'landscape'}).width,297);assert.equal(P.validate({left:18}).left,18);});
+test('rechaza medidas, tipografía y perfiles imposibles',()=>{for(const value of [{top:500},{left:-1},{tableFont:4},{paper:'Oficio'},{fontFamily:'evil'},{orientation:'x'},{width:NaN}])assert.throws(()=>P.validate(value));});
+test('opciones explícitas y papel personalizado',()=>{const p=P.validate({paper:'Custom',width:216,height:330,showLogos:'false',repeatHeader:'true',pageNumbers:'false'});assert.equal(p.width,216);assert.equal(p.height,330);assert.equal(p.showLogos,false);assert.equal(p.repeatHeader,true);assert.equal(p.pageNumbers,false);});

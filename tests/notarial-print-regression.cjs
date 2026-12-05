@@ -40,10 +40,10 @@ const { chromium } = require("playwright");
     });
     assert.equal(desktopLayout.previewLeft > desktopLayout.editorRight, true, "en escritorio la vista previa debe quedar a la derecha del formulario");
     assert.equal(desktopLayout.previewWidth >= 390, true, "la vista previa debe conservar un ancho útil");
-    assert.match(await page.locator('[data-workspace-target="notarial-promissory"]').innerText(), /Auténtico · un deudor/i, "el acceso debe identificar la modalidad habilitada");
+    assert.match(await page.locator('[data-workspace-target="notarial-promissory"]').innerText(), /Auténtico · uno o dos deudores/i, "el acceso debe identificar la modalidad habilitada");
     assert.equal(await form.locator('[name="debtorCount"]').count(), 0, "la primera versión no debe mezclar la modalidad de dos deudores");
     assert.equal(await form.locator('[data-notarial-variant="single"][aria-current="true"]').count(), 1, "un deudor debe ser la plantilla activa");
-    assert.equal(await form.locator('[data-notarial-variant][disabled]').count(), 3, "las variantes pendientes deben mostrarse sin permitir su uso");
+    assert.equal(await form.locator('[data-notarial-variant][disabled]').count(), 0, "las cuatro variantes revisadas deben estar habilitadas");
     await workspace.locator('[data-notarial-step="2"]').click();
     assert.equal(await workspace.locator('[data-notarial-panel="2"]:visible').count(), 1, "personas debe abrir su panel sin recargar la página");
     await form.locator('[name="creditorKey"][value="jarvis"]').evaluate((radio) => {
@@ -112,7 +112,7 @@ const { chromium } = require("playwright");
     const orphanOrdinals = await report.locator(".notarial-print-page:not(:last-child)").evaluateAll((pages) => pages.map((sheet) => {
       const copy = sheet.querySelector(".notarial-legal-copy > p:first-child").cloneNode(true);
       copy.querySelectorAll(".notarial-line-fill").forEach((fill) => fill.remove());
-      return /(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO):\s*$/.test(copy.textContent.trim());
+      return /(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO|OCTAVO|NOVENO):\s*$/.test(copy.textContent.trim());
     }));
     assert.equal(orphanOrdinals.some(Boolean), false, "ningún ordinal debe quedar solo al pie de una hoja");
     assert.equal(await report.locator(".notarial-signatures").count(), 1, "las firmas notariales deben permanecer juntas");
@@ -187,8 +187,8 @@ const { chromium } = require("playwright");
       script: [...document.scripts].find((item) => item.src.includes("pagare-notarial.js"))?.src || "",
       style: [...document.styleSheets].map((item) => item.href || "").find((href) => href.includes("pagare-notarial.css")) || ""
     }));
-    assert.match(assets.script, /v=20261015-print10/, "el JavaScript notarial debe invalidar la versión anterior");
-    assert.match(assets.style, /v=20261015-print10/, "los estilos notariales deben invalidar la versión anterior");
+    assert.match(assets.script, /v=20261205-notarial-vehicle-print/, "el JavaScript notarial debe invalidar la versión anterior");
+    assert.match(assets.style, /v=20261205-notarial-vehicle-print/, "los estilos notariales deben invalidar la versión anterior");
 
     const pageCount = await report.locator(".notarial-print-page").count();
     assert.equal(pageCount >= 1, true, "el pagaré debe producir al menos una hoja carta");

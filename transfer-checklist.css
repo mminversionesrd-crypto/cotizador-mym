@@ -1,0 +1,34 @@
+
+@media screen {
+  .transfer-checklist { padding:clamp(18px,3vw,30px); border:1px solid #d9e5ee; border-radius:16px; background:#fff; color:#193650; max-width:900px; }
+  .transfer-checklist h2 { margin:0 0 8px; font-size:clamp(1.3rem,2.5vw,1.8rem); }
+  .transfer-checklist header p { color:#4e667b; margin-bottom:20px; }
+  .transfer-checklist label { display:grid; min-width:0; gap:7px; font-weight:600; }
+  .transfer-checklist :is(input:not([type=checkbox]),textarea) { box-sizing:border-box; width:100%; min-width:0; min-height:44px; padding:10px 12px; border:1px solid #a9c3d8; border-radius:8px; color:#193650; background:#fff; font:inherit; }
+  .transfer-checklist fieldset { min-width:0; margin:16px 0; border:1px solid #d9e5ee; border-radius:12px; padding:4px 16px 12px; }
+  .transfer-checklist legend { padding:0 6px; font-weight:700; }
+  .transfer-checklist .transfer-requirement { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #e6eef5; cursor:pointer; }
+  .transfer-requirement:last-child { border-bottom:0; }
+  .transfer-requirement input { flex:none; width:24px; height:24px; accent-color:#17669a; cursor:pointer; }
+  .transfer-additional { display:grid; gap:16px; grid-template-columns:1.2fr 1fr; }
+  .transfer-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; flex-wrap:wrap; }
+  .transfer-actions button { min-height:44px; border:1px solid #a9c3d8; border-radius:8px; padding:9px 16px; cursor:pointer; font:inherit; }
+  @media (max-width:600px) { .transfer-additional { grid-template-columns:1fr; } }
+}
+@media print {
+  .transfer-print-sheet { font-family:Arial,sans-serif; color:#173650; }
+  .transfer-print-header { text-align:center; border-bottom:2px solid #7ca8cc; padding-bottom:12pt; }
+  .transfer-print-header img { display:block; width:360pt!important; max-width:100%!important; height:215pt!important; max-height:none!important; object-fit:cover; object-position:center; margin:0 auto 10pt; }
+  .transfer-print-header h1 { font-size:16pt; line-height:1.25; margin:0; }
+  .transfer-print-customer { padding:8pt 0; text-align:center; }
+  .transfer-print-customer>span { display:block; font-size:10pt; margin-bottom:5pt; }
+  .transfer-print-customer strong { display:block; font-size:16pt; line-height:1.25; overflow-wrap:anywhere; }
+  .transfer-print-list { margin:0; padding:0; list-style:none; }
+  .transfer-print-list li { display:flex; align-items:center; gap:12pt; padding:6pt 0; border-bottom:1px solid #d9e5ee; break-inside:avoid; }
+  .transfer-print-list .transfer-print-box { display:flex; align-items:center; justify-content:center; flex:0 0 16pt; width:16pt; height:16pt; box-sizing:border-box; border:1.5pt solid #173650; font-size:15pt; line-height:1; }
+  .transfer-print-list li>span:last-child { font-size:11pt; font-weight:700; }
+  .transfer-print-notes h2 { font-size:10pt; margin:12pt 0 4pt; }
+  .transfer-print-notes p { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+  .transfer-print-footer { display:flex; flex-wrap:wrap; gap:8pt; border-top:1pt solid #8faac0; padding-top:8pt; margin-top:12pt; }
+  .transfer-print-footer strong { overflow-wrap:anywhere; }
+}

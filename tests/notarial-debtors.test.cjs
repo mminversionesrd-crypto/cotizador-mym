@@ -22,12 +22,12 @@ test('un deudor conserva la redacción singular y una sola firma de deudor', () 
   assert.equal(result.signatures[0].role, 'DEUDORA');
 });
 
-test('dos comparecientes constan con generales separadas, solidaridad expresa y ambas firmas', () => {
+test('dos comparecientes constan con generales separadas, codeudor y ambas firmas', () => {
   const result = composeDebtorParties({ principal, codebtor });
   assert.match(result.appearance, /ANA GARCÍA.*001-1234567-8.*CALLE UNO.*JUAN PÉREZ.*002-1234567-8.*CALLE DOS/s);
-  assert.match(result.appearance, /CODEUDOR SOLIDARIO.*ambos serán denominados.*LOS DEUDORES.*Ambos me han.*DECLARADO LO SIGUIENTE/s);
-  assert.match(result.firstClause, /LOS DEUDORES.*solidariamente/is);
-  assert.match(result.solidarityClause, /acreedor podrá reclamar.*cualquiera.*sin cobrar más de lo efectivamente adeudado/is);
+  assert.match(result.appearance, /CODEUDOR.*ambos serán denominados.*LOS DEUDORES.*Ambos me han.*DECLARADO LO SIGUIENTE/s);
+  assert.match(result.firstClause, /LOS DEUDORES.*declaran y reconocen adeudar/is);
+  assert.doesNotMatch(JSON.stringify(result), /solidari/i);
   assert.match(result.secondClause, /LOS DEUDORES.*consienten/);
   assert.match(result.thirdClause, /LOS DEUDORES RECONOCEN ADEUDAR/);
   assert.match(result.fourthClause, /LOS DEUDORES/);
@@ -35,7 +35,7 @@ test('dos comparecientes constan con generales separadas, solidaridad expresa y 
   assert.match(result.fifthClause, /LOS DEUDORES.*sus respectivos bienes/i);
   assert.doesNotMatch(result.fifthClause, /excusión|fiador/i);
   assert.deepEqual(result.signatures.map(({ name, role }) => [name, role]), [
-    ['ANA GARCÍA', 'DEUDORA PRINCIPAL'], ['JUAN PÉREZ', 'CODEUDOR SOLIDARIO']
+    ['ANA GARCÍA', 'DEUDORA PRINCIPAL'], ['JUAN PÉREZ', 'CODEUDOR']
   ]);
 });
 
@@ -47,8 +47,8 @@ test('los datos de los comparecientes se escapan antes de insertarse en el pagar
 
 test('dos deudoras se identifican en femenino y firman con roles femeninos', () => {
   const result = composeDebtorParties({ principal, codebtor: { ...codebtor, gender: 'female' } });
-  assert.match(result.appearance, /CODEUDORA SOLIDARIA.*ambas serán denominadas.*LAS DEUDORAS.*Ambas me han/s);
+  assert.match(result.appearance, /CODEUDORA.*ambas serán denominadas.*LAS DEUDORAS.*Ambas me han/s);
   assert.match(result.firstClause, /LAS DEUDORAS/);
-  assert.match(result.solidarityClause, /La codeudora asume/);
-  assert.equal(result.signatures[1].role, 'CODEUDORA SOLIDARIA');
+  assert.doesNotMatch(JSON.stringify(result), /solidari/i);
+  assert.equal(result.signatures[1].role, 'CODEUDORA');
 });

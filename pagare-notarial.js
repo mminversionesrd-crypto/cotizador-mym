@@ -27,7 +27,7 @@
     const escape = (value) => String(value ?? "").replace(/[&<>'"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[char]);
     const numeric = (value) => Number(String(value ?? "").replace(/[^\d,.-]/g, "").replaceAll(",", "")) || 0;
     const money = (value) => `RD$${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(numeric(value))}`;
-    const today = () => new Date().toISOString().slice(0, 10);
+    const today = () => new Intl.DateTimeFormat("en-CA", { timeZone:"America/Santo_Domingo",year:"numeric",month:"2-digit",day:"2-digit" }).format(new Date());
     const cedula = (value) => {
       const digits = String(value || "").replace(/\D/g, "").slice(0, 11);
       if (digits.length <= 3) return digits;
@@ -52,7 +52,7 @@
     workspace.innerHTML = `
       <header class="notarial-hero">
         <div class="notarial-seal"><img src="escudo-notarial.png" alt="Escudo de la República Dominicana"></div>
-        <div class="notarial-hero-copy"><div class="notarial-brandline"><b>M&amp;M Inversiones</b><i aria-hidden="true"></i><b>VegaMotors</b></div><p>Formalización notarial</p><h2>Pagaré notarial auténtico</h2><span>Plantillas para un deudor o deudor principal con codeudor solidario, basadas en el modelo suministrado.</span></div>
+        <div class="notarial-hero-copy"><div class="notarial-brandline"><b>M&amp;M Inversiones</b><i aria-hidden="true"></i><b>VegaMotors</b></div><p>Formalización notarial</p><h2>Pagaré notarial auténtico</h2><span>Plantillas para un deudor o deudor principal con codeudor, basadas en el modelo suministrado.</span></div>
         <div class="notarial-state"><i class="fa-solid fa-user-shield"></i><span>Sesión temporal<br><b>No guarda datos</b></span></div>
       </header>
       <nav class="notarial-progress" aria-label="Etapas del pagaré">
@@ -68,9 +68,9 @@
           <header><span>Plantilla del documento</span><b>Selecciona solo modalidades revisadas</b></header>
           <div>
             <button type="button" class="notarial-template-option is-active" data-notarial-variant="single" aria-current="true"><i class="fa-solid fa-user"></i><span><b>Un deudor</b><small>Disponible · modelo auténtico</small></span><em>Activa</em></button>
-            <button type="button" class="notarial-template-option" data-notarial-variant="double"><i class="fa-solid fa-user-group"></i><span><b>Dos deudores</b><small>Principal + codeudor solidario</small></span><em>Elegir</em></button>
-            <button type="button" class="notarial-template-option" data-notarial-variant="vehicle-single" disabled><i class="fa-solid fa-motorcycle"></i><span><b>Un deudor + vehículo</b><small>Cláusula y ficha de garantía</small></span><em>Próxima</em></button>
-            <button type="button" class="notarial-template-option" data-notarial-variant="vehicle-double" disabled><i class="fa-solid fa-car-side"></i><span><b>Dos deudores + vehículo</b><small>Obligación y garantía conjuntas</small></span><em>Próxima</em></button>
+            <button type="button" class="notarial-template-option" data-notarial-variant="double"><i class="fa-solid fa-user-group"></i><span><b>Dos deudores</b><small>Principal + codeudor</small></span><em>Elegir</em></button>
+            <button type="button" class="notarial-template-option" data-notarial-variant="vehicle-single"><i class="fa-solid fa-motorcycle"></i><span><b>Un deudor + motocicleta</b><small>Garantía de la motocicleta</small></span><em>Elegir</em></button>
+            <button type="button" class="notarial-template-option" data-notarial-variant="vehicle-double"><i class="fa-solid fa-car-side"></i><span><b>Deudor y codeudor + motocicleta</b><small>Dos comparecientes y garantía</small></span><em>Elegir</em></button>
           </div>
         </section>
         <aside class="notarial-operation-strip" data-notarial-operation-strip aria-label="Resumen vivo de la operación">
@@ -122,7 +122,7 @@
             <label>Provincia <select name="debtorProvince" required>${optionList(PROVINCES, "La Vega")}</select></label>
           </div>
           <div data-codebtor-section hidden>
-            <div class="notarial-subheading"><span>Segundo deudor · codeudor solidario</span><small>Responderá junto al deudor principal por la obligación completa.</small></div>
+            <div class="notarial-subheading"><span>Segundo deudor · codeudor</span><small>Se identificarán sus generales y su firma por separado.</small></div>
             <div class="application-fields four-columns">
               <label class="span-two">Nombre completo <input name="codebtorName" placeholder="Nombre y apellidos"></label>
               <label>Cédula <input name="codebtorId" inputmode="numeric" placeholder="000-0000000-0"></label>
@@ -154,6 +154,18 @@
             <label>Mora mensual pactada (%) <input name="lateRate" type="number" min="0" step="0.01" required placeholder="Escribe la tasa acordada"></label>
             <label class="span-two">Concepto del préstamo <select name="loanPurpose" required>${optionList(["Préstamo personal", "Préstamo comercial o capital de trabajo", "Financiamiento de motocicleta", "Saldo financiado de motocicleta", "Financiamiento de smartphone", "Financiamiento de electrodoméstico", "Otro"], "Préstamo personal")}</select></label>
           </div>
+          <fieldset class="notarial-vehicle-fields" data-notarial-vehicle hidden><legend>Motocicleta en garantía</legend>
+            <p>Identifica la unidad del contrato. En registro y placa puedes escribir el número o su estado real, como En trámite.</p>
+            <div class="application-fields four-columns">
+              <label>Marca <input name="vehicleBrand" maxlength="80" placeholder="Marca de la motocicleta"></label>
+              <label>Modelo <input name="vehicleModel" maxlength="80" placeholder="Modelo exacto"></label>
+              <label>Año de fabricación <input name="vehicleYear" type="number" min="1900" max="2100" step="1"></label>
+              <label>Color <input name="vehicleColor" maxlength="80"></label>
+              <label>Número de registro o estado <input name="vehicleRegistration" maxlength="80" placeholder="Número o En trámite"></label>
+              <label>Placa o estado <input name="vehiclePlate" maxlength="80" placeholder="Número o En trámite"></label>
+              <label class="span-two">Chasis <input name="vehicleChassis" maxlength="80" placeholder="Transcribe el chasis completo"></label>
+            </div>
+          </fieldset>
           <label class="notarial-confirmation"><input name="disbursementConfirmed" type="checkbox"><span><b>Confirmo que el capital ya fue desembolsado</b><small>La versión final no se habilita hasta confirmar este hecho. La fecha indicada debe corresponder al desembolso real.</small></span></label>
           <aside class="notarial-calculation" aria-live="polite">
             <div><span>Cuota regular</span><strong data-calc="payment">RD$0.00</strong></div>
@@ -172,6 +184,7 @@
             <div><span>Acreedor</span><strong data-review="creditor">José Aníbal Moronta Mejía</strong></div>
             <div><span data-review-debtor-label>Deudor</span><strong data-review="debtor">Pendiente</strong></div>
             <div><span>Obligación</span><strong data-review="loan">Pendiente</strong></div>
+            <div data-notarial-review-vehicle hidden><span>Motocicleta en garantía</span><strong data-review="vehicle">Pendiente</strong></div>
           </div>
           <div class="notarial-warning"><i class="fa-solid fa-triangle-exclamation"></i><span><b>Borrador sujeto a revisión notarial.</b> El sistema prepara el texto y verifica las cifras; la notaria conserva el control del protocolo, la lectura, las firmas y la expedición.</span></div>
         </section>
@@ -239,7 +252,9 @@
     const creditorAddress = form.elements.creditorAddress;
 
     const value = (name) => String(form.elements[name]?.value || "").trim();
-    const hasCodebtor = () => notarialVariant === "double";
+    const hasCodebtor = () => FinanNotarialVehicle.hasCodebtor(notarialVariant);
+    const hasVehicle = () => FinanNotarialVehicle.isVehicleVariant(notarialVariant);
+    const vehicleValues = () => Object.fromEntries(FinanNotarialVehicle.fields.map(name => [name,value(name)]));
     const codebtorFields = ["codebtorName", "codebtorId", "codebtorNationality", "codebtorCivilStatus", "codebtorOccupation", "codebtorAddress", "codebtorHouseNumber", "codebtorSector", "codebtorCity", "codebtorProvince"];
     const FORM_STAGES = {
       1: { name: "Control del acto", help: "Completa la identificación del instrumento.", fields: ["actNumber", "folioStart", "actDate", "actCity", "actProvince", "printFont"] },
@@ -248,12 +263,15 @@
       4: { name: "Revisión final", help: "Confirma el resumen y revisa el documento antes de imprimir.", fields: [] }
     };
     const fieldIsComplete = (name) => name === "disbursementConfirmed" ? form.elements[name].checked : Boolean(value(name));
-    const stageIsComplete = (step) => step === 4 ? !validate() : FORM_STAGES[step].fields.every(fieldIsComplete) && (step !== 2 || !hasCodebtor() || codebtorFields.every(fieldIsComplete));
+    const stageIsComplete = (step) => step === 4 ? !validate() : FORM_STAGES[step].fields.every(fieldIsComplete) && (step !== 2 || !hasCodebtor() || codebtorFields.every(fieldIsComplete)) && (step !== 3 || !hasVehicle() || !FinanNotarialVehicle.validate(vehicleValues()));
 
     function selectVariant(variant) {
-      if (variant !== "single" && variant !== "double") return;
+      if (!["single", "double", "vehicle-single", "vehicle-double"].includes(variant)) return;
       notarialVariant = variant;
       form.querySelector("[data-codebtor-section]").hidden = !hasCodebtor();
+      form.querySelector("[data-notarial-vehicle]").hidden = !hasVehicle();
+      form.querySelector("[data-notarial-review-vehicle]").hidden = !hasVehicle();
+      FinanNotarialVehicle.fields.forEach(name => {form.elements[name].required=hasVehicle();form.elements[name].disabled=!hasVehicle();});
       form.querySelectorAll("[data-notarial-variant]").forEach((item) => {
         if (item.disabled) return;
         const active = item.dataset.notarialVariant === variant;
@@ -263,7 +281,7 @@
       });
       form.querySelector("[data-debtor-count-label]").textContent = hasCodebtor() ? "Deudores" : "Deudor";
       form.querySelector("[data-review-debtor-label]").textContent = hasCodebtor() ? "Deudores" : "Deudor";
-      FORM_STAGES[2].help = hasCodebtor() ? "Identifica al deudor principal y al codeudor solidario." : "Identifica al acreedor y al deudor sin repetir datos.";
+      FORM_STAGES[2].help = hasCodebtor() ? "Identifica al deudor principal y al codeudor." : "Identifica al acreedor y al deudor sin repetir datos.";
       if (currentFormStep === 2) stageHelp.textContent = FORM_STAGES[2].help;
       updateReview();
       queueLivePreview();
@@ -311,7 +329,7 @@
     };
     const decimalWords = (raw) => {
       const [whole, decimals] = numeric(raw).toFixed(2).split(".");
-      return `${integerWords(Number(whole))}${Number(decimals) ? ` PUNTO ${integerWords(Number(decimals))}` : ""}`;
+      return `${integerWords(Number(whole))}${Number(decimals) ? ` PUNTO ${decimals.replace(/0+$/, "").split("").map(digit => integerWords(Number(digit))).join(" ")}` : ""}`;
     };
     const prettyDate = (raw) => {
       if (!raw) return "—";
@@ -395,11 +413,12 @@
       form.querySelector('[data-desk-summary="act"]').textContent = value("actNumber") ? `Acto ${value("actNumber")}` : "Sin número";
       form.querySelector('[data-desk-detail="folio"]').textContent = value("folioStart") ? `Desde folio ${value("folioStart")}` : "Folio pendiente";
       form.querySelector('[data-desk-summary="debtor"]').textContent = hasCodebtor() ? `${value("debtorName") || "Principal pendiente"} + ${value("codebtorName") || "Codeudor pendiente"}` : (value("debtorName") || "Sin identificar");
-      form.querySelector('[data-desk-detail="identity"]').textContent = hasCodebtor() ? "Deudor principal + codeudor solidario" : (value("debtorId") || "Cédula pendiente");
+      form.querySelector('[data-desk-detail="identity"]').textContent = hasCodebtor() ? "Deudor principal + codeudor" : (value("debtorId") || "Cédula pendiente");
       form.querySelector('[data-desk-summary="principal"]').textContent = money(result.principal);
       form.querySelector('[data-desk-detail="term"]').textContent = result.installments ? `${result.installments} ${frequencyMeta().plural.toLowerCase()}` : "Sin plazo";
       form.querySelector('[data-desk-summary="payment"]').textContent = money(result.payment);
       form.querySelector('[data-desk-detail="frequency"]').textContent = frequencyMeta().singular;
+      form.querySelector('[data-review="vehicle"]').textContent = hasVehicle() ? [value("vehicleBrand"),value("vehicleModel"),value("vehicleYear"),"Chasis " + (value("vehicleChassis") || "pendiente")].filter(Boolean).join(" · ") : "No aplica";
       stepButtons.forEach((button) => button.classList.toggle("is-complete", stageIsComplete(Number(button.dataset.notarialStep))));
     }
 
@@ -410,14 +429,20 @@
         debtorAddress: "dirección o calle", debtorHouseNumber: "número de casa", debtorSector: "sector", debtorCity: "ciudad", debtorProvince: "provincia", principal: "capital", rate: "tasa", installments: "cantidad de cuotas", disbursementDate: "fecha de desembolso", firstDueDate: "primera cuota", lateRate: "mora"
       };
       if (hasCodebtor()) Object.assign(labels, {
-        codebtorName: "nombre del codeudor solidario", codebtorId: "cédula del codeudor solidario", codebtorNationality: "nacionalidad del codeudor", codebtorCivilStatus: "estado civil del codeudor", codebtorOccupation: "ocupación del codeudor", codebtorAddress: "dirección del codeudor", codebtorHouseNumber: "número de casa del codeudor", codebtorSector: "sector del codeudor", codebtorCity: "ciudad del codeudor", codebtorProvince: "provincia del codeudor"
+        codebtorName: "nombre del codeudor", codebtorId: "cédula del codeudor", codebtorNationality: "nacionalidad del codeudor", codebtorCivilStatus: "estado civil del codeudor", codebtorOccupation: "ocupación del codeudor", codebtorAddress: "dirección del codeudor", codebtorHouseNumber: "número de casa del codeudor", codebtorSector: "sector del codeudor", codebtorCity: "ciudad del codeudor", codebtorProvince: "provincia del codeudor"
       });
+      if (hasVehicle()) {
+        const vehicleProblem = FinanNotarialVehicle.validate(vehicleValues());
+        if (vehicleProblem) return vehicleProblem;
+      }
       const missing = Object.keys(labels).filter((name) => !value(name));
       if (missing.length) return { field: missing[0], message: `Completa ${missing.map((name) => labels[name]).join(", ")}.` };
       if (String(value("debtorId")).replace(/\D/g, "").length !== 11) return { field: "debtorId", message: "La cédula del deudor debe tener 11 dígitos." };
       if (hasCodebtor() && String(value("codebtorId")).replace(/\D/g, "").length !== 11) return { field: "codebtorId", message: "La cédula del codeudor debe tener 11 dígitos." };
       if (hasCodebtor() && value("debtorId") === value("codebtorId")) return { field: "codebtorId", message: "El codeudor debe ser una persona distinta del deudor principal." };
       if (numeric(value("folioEnd")) < numeric(value("folioStart"))) return { field: "folioEnd", message: "El folio final no puede ser menor que el folio inicial." };
+      if (!Number.isInteger(numeric(value("installments")))) return {field:"installments",message:"La cantidad de cuotas debe ser un número entero."};
+      if (numeric(value("rate")) < 0 || numeric(value("lateRate")) < 0) return {field:"rate",message:"La tasa y la mora no pueden ser negativas."};
       if (numeric(value("principal")) <= 0 || numeric(value("installments")) < 1) return { field: "principal", message: "El capital y la cantidad de cuotas deben ser mayores que cero." };
       if (value("debtorOccupation") === "Otra" && !value("debtorOccupationOther")) return { field: "debtorOccupationOther", message: "Escribe la ocupación del deudor." };
       if (hasCodebtor() && value("codebtorOccupation") === "Otra" && !value("codebtorOccupationOther")) return { field: "codebtorOccupationOther", message: "Escribe la ocupación del codeudor." };
@@ -468,7 +493,7 @@
       status.className = ready ? "application-status is-success" : "application-status";
       status.textContent = ready
         ? "Documento completo y listo para revisar antes de imprimir."
-        : (problem?.message || "Completa las cuatro secciones para preparar el pagaré.");
+        : (problem?.message || "La paginación necesita revisión antes de imprimir.");
       showPreviewPage(Math.min(currentPreviewPage, Math.max(1, pages.length)), false);
     }
 
@@ -509,8 +534,10 @@
         ? `mediante <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) PAGOS</strong> de intereses de <strong>${amountWords(result.payment)} (${money(result.payment)})</strong>, y un pago final de capital e interés ascendente a <strong>${amountWords(result.finalPayment)} (${money(result.finalPayment)})</strong>`
         : `mediante <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) CUOTAS</strong> ascendentes a <strong>${amountWords(result.payment)} (${money(result.payment)})</strong>, cuotas <strong>IGUALES, ${escape(frequency.plural).toLocaleUpperCase("es-DO")} Y CONSECUTIVAS</strong>`;
       const basis = result.mode === "declining" ? "sobre saldo insoluto" : result.mode === "bullet" ? "sobre el capital pendiente hasta su vencimiento" : "sobre saldo absoluto";
-      const latePenalty = `<strong class="notarial-no-break">${integerWords(numeric(value("lateRate")))} (${numeric(value("lateRate")).toFixed(0)}%) POR CIENTO MENSUAL</strong>`;
-      const fourthClause = `<strong data-notarial-article>CUARTO:</strong> ${parties.fourthClause} <strong>${escape(frequency.singular).toLocaleUpperCase("es-DO")}</strong>, ${parties.fourthConsequence} <strong>EL ACREEDOR</strong> para reclamar el total de la deuda;<span data-notarial-break> así como los accesorios de un ${latePenalty} sobre la suma vencida;</span>`;
+      const latePenalty = `<strong class="notarial-no-break">${decimalWords(value("lateRate"))} (${numeric(value("lateRate")).toFixed(2)}%) POR CIENTO MENSUAL</strong>`;
+      const vehicleClauses = hasVehicle() ? FinanNotarialVehicle.compose({vehicle:vehicleValues(),role:parties.role,plural:hasCodebtor()}) : null;
+      const ordinals = vehicleClauses?.ordinal || {interest:"TERCERO",acceleration:"CUARTO",assets:"QUINTO",public:"SEXTO",domicile:"SÉPTIMO"};
+      const fourthClause = `<strong data-notarial-article>${ordinals.acceleration}:</strong> ${parties.fourthClause} <strong>${escape(frequency.singular).toLocaleUpperCase("es-DO")}</strong>, ${parties.fourthConsequence} <strong>EL ACREEDOR</strong> para reclamar el total de la deuda;<span data-notarial-break> así como los accesorios de un ${latePenalty} sobre la suma vencida;</span>`;
       const confirmedDisbursement = form.elements.disbursementConfirmed.checked;
       const debtOrigin = confirmedDisbursement
         ? `con ocasión de <strong>${escape(value("loanPurpose").toLocaleUpperCase("es-DO"))}</strong>, cuyo capital fue desembolsado en fecha <strong>${escape(dateWords(value("disbursementDate")))}</strong>`
@@ -518,7 +545,7 @@
       const termOrigin = confirmedDisbursement
         ? `a partir del desembolso efectuado en fecha <strong>${escape(dateWords(value("disbursementDate")))}</strong>`
         : `a partir del desembolso, cuya realización permanece <strong>PENDIENTE DE CONFIRMACIÓN</strong>`;
-      const legalHtml = `En la provincia de <strong>${escape(value("actProvince").toLocaleUpperCase("es-DO"))}</strong>, República Dominicana, a los <strong>${escape(dateWords(value("actDate")))}</strong>. Por ante mí, <strong>${escape(NOTARY.legalName)}</strong>, ${escape(NOTARY.role)}, inscrita en el Colegio Dominicano de Notarios bajo el No. <strong>${escape(NOTARY.license)}</strong>, portadora de la cédula de identidad y electoral marcada con el número <strong>${escape(NOTARY.id)}</strong>, con mi estudio abierto en el <strong>${escape(NOTARY.office).toLocaleUpperCase("es-DO")}</strong>, República Dominicana. En presencia de los señores <strong>${escape(WITNESSES[0].name)}</strong> y <strong>${escape(WITNESSES[1].name)}</strong>, dominicanos, mayores de edad, solteros, portadores de las cédulas de identidad y electorales marcadas con los números <strong>${escape(WITNESSES[0].id)}</strong> y <strong>${escape(WITNESSES[1].id)}</strong>, domiciliados y residentes en <strong>${escape(WITNESSES[0].address).toLocaleUpperCase("es-DO")}</strong> y <strong>${escape(WITNESSES[1].address).toLocaleUpperCase("es-DO")}</strong>, respectivamente, de esta ciudad de La Vega; testigos instrumentales libres de tachas exigidas por la ley. <strong>HAN COMPARECIDO LIBRE Y VOLUNTARIAMENTE:</strong> De una parte, el señor <strong>${escape(value("creditorName").toLocaleUpperCase("es-DO"))}</strong>, dominicano, mayor de edad, soltero, empresario, domiciliado en <strong>${escape(value("creditorAddress").toLocaleUpperCase("es-DO"))}</strong>, portador de la cédula de identidad y electoral número <strong>${escape(value("creditorId"))}</strong>, quien en lo adelante se denominará <strong>EL ACREEDOR</strong>; y de la otra parte, ${parties.appearance} <strong data-notarial-article>PRIMERO:</strong> ${parties.firstClause} <strong>${escape(amountWords(result.principal))} (${money(result.principal)})</strong>, ${debtOrigin}; ${parties.solidarityClause || ""} <strong data-notarial-article>SEGUNDO:</strong> ${parties.secondClause} <strong data-notarial-article>TERCERO:</strong> ${parties.thirdClause} <strong>${escape(periodicRate).toLocaleUpperCase("es-DO")}</strong>, <strong>${escape(basis).toLocaleUpperCase("es-DO")}</strong>, pagaderos ${paymentText}, en un término de <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) ${termUnit}</strong> ${termOrigin}, sin necesidad de puesta en mora o advertencia ulterior en tal sentido; ${fourthClause} <strong data-notarial-article>QUINTO:</strong> ${parties.fifthClause} <strong data-notarial-article>SEXTO:</strong> Que las partes han decidido dar fe pública a su otorgamiento, conforme a las disposiciones legales que resulten aplicables, sin que este sistema garantice su aceptación judicial; <strong data-notarial-article>SÉPTIMO:</strong> Que las partes hacen formal elección de domicilio y residencia en las direcciones anteriormente señaladas. Las declaraciones contenidas en el presente acto fueron realizadas de manera personal, libre y voluntaria por los comparecientes ante mí, quienes han firmado junto a mí el presente acto una vez que hemos leído en alta voz su contenido y comprobado que constituye la fiel transcripción de la declaración de voluntad hecha por ellos. Por todo lo cual rubricamos el presente acto en cada una de sus fojas, y yo certifico y doy fe.<span class="notarial-closing-rule" aria-hidden="true"></span>`;
+      const legalHtml = `En la provincia de <strong>${escape(value("actProvince").toLocaleUpperCase("es-DO"))}</strong>, República Dominicana, a los <strong>${escape(dateWords(value("actDate")))}</strong>. Por ante mí, <strong>${escape(NOTARY.legalName)}</strong>, ${escape(NOTARY.role)}, inscrita en el Colegio Dominicano de Notarios bajo el No. <strong>${escape(NOTARY.license)}</strong>, portadora de la cédula de identidad y electoral marcada con el número <strong>${escape(NOTARY.id)}</strong>, con mi estudio abierto en el <strong>${escape(NOTARY.office).toLocaleUpperCase("es-DO")}</strong>, República Dominicana. En presencia de los señores <strong>${escape(WITNESSES[0].name)}</strong> y <strong>${escape(WITNESSES[1].name)}</strong>, dominicanos, mayores de edad, solteros, portadores de las cédulas de identidad y electorales marcadas con los números <strong>${escape(WITNESSES[0].id)}</strong> y <strong>${escape(WITNESSES[1].id)}</strong>, domiciliados y residentes en <strong>${escape(WITNESSES[0].address).toLocaleUpperCase("es-DO")}</strong> y <strong>${escape(WITNESSES[1].address).toLocaleUpperCase("es-DO")}</strong>, respectivamente, de esta ciudad de La Vega; testigos instrumentales libres de tachas exigidas por la ley. <strong>HAN COMPARECIDO LIBRE Y VOLUNTARIAMENTE:</strong> De una parte, el señor <strong>${escape(value("creditorName").toLocaleUpperCase("es-DO"))}</strong>, dominicano, mayor de edad, soltero, empresario, domiciliado en <strong>${escape(value("creditorAddress").toLocaleUpperCase("es-DO"))}</strong>, portador de la cédula de identidad y electoral número <strong>${escape(value("creditorId"))}</strong>, quien en lo adelante se denominará <strong>EL ACREEDOR</strong>; y de la otra parte, ${parties.appearance} <strong data-notarial-article>PRIMERO:</strong> ${parties.firstClause} <strong>${escape(amountWords(result.principal))} (${money(result.principal)})</strong>, ${debtOrigin}; <strong data-notarial-article>SEGUNDO:</strong> ${parties.secondClause}${vehicleClauses ? ` <strong data-notarial-article>TERCERO:</strong> ${vehicleClauses.guarantee}` : ""} <strong data-notarial-article>${ordinals.interest}:</strong> ${parties.thirdClause} <strong>${escape(periodicRate).toLocaleUpperCase("es-DO")}</strong>, <strong>${escape(basis).toLocaleUpperCase("es-DO")}</strong>, pagaderos ${paymentText}, en un término de <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) ${termUnit}</strong> ${termOrigin}, sin necesidad de puesta en mora o advertencia ulterior en tal sentido; ${fourthClause} <strong data-notarial-article>${ordinals.assets}:</strong> ${parties.fifthClause} <strong data-notarial-article>${ordinals.public}:</strong> Que las partes han decidido dar fe pública a su otorgamiento, conforme a las disposiciones legales que resulten aplicables, sin que este sistema garantice su aceptación judicial;${vehicleClauses ? ` <strong data-notarial-article>OCTAVO:</strong> ${vehicleClauses.execution}` : ""} <strong data-notarial-article>${ordinals.domicile}:</strong> Que las partes hacen formal elección de domicilio y residencia en las direcciones anteriormente señaladas. Las declaraciones contenidas en el presente acto fueron realizadas de manera personal, libre y voluntaria por los comparecientes ante mí, quienes han firmado junto a mí el presente acto una vez que hemos leído en alta voz su contenido y comprobado que constituye la fiel transcripción de la declaración de voluntad hecha por ellos. Por todo lo cual rubricamos el presente acto en cada una de sus fojas, y yo certifico y doy fe.<span class="notarial-closing-rule" aria-hidden="true"></span>`;
       const signaturesHtml = `<section class="notarial-signatures">${debtorSignatures}<div><span></span><b>${escape(WITNESSES[0].name)}</b><small>Testigo instrumental</small></div><div><span></span><b>${escape(WITNESSES[1].name)}</b><small>Testigo instrumental</small></div><div class="wide"><span></span><b>${escape(value("creditorName")).toUpperCase()}</b><small>ACREEDOR</small></div><div class="wide notary"><span></span><b>${escape(NOTARY.legalName)}</b><small>Abogada Notaria · Matrícula No. ${escape(NOTARY.license)}</small></div></section>`;
       const source = document.createElement("p");
       source.innerHTML = legalHtml;
@@ -553,7 +580,7 @@
       };
       const createPage = (index, withContinuation = true) => {
         const page = document.createElement("article");
-        page.className = `notarial-print-page ${index === 0 ? "notarial-print-page--first" : "notarial-print-page--continuation"} ${fontClass}`;
+        page.className = `notarial-print-page ${index === 0 ? "notarial-print-page--first" : "notarial-print-page--continuation"} ${fontClass} ${hasVehicle() ? "notarial-print-page--vehicle" : ""}`;
         page.dataset.pageIndex = String(index);
         page.innerHTML = `${index === 0 ? `${printHeader()}<h2>PAGARÉ NOTARIAL</h2>` : ""}${controlLine(String(folioStart + index))}<div class="notarial-legal-copy"><p></p></div>`;
         if (withContinuation) page.querySelector(".notarial-legal-copy").append(continuation());
@@ -561,7 +588,10 @@
         return page;
       };
       const contentOf = (page) => page.querySelector(".notarial-legal-copy > p:first-child");
-      const fits = (page) => page.scrollHeight <= page.clientHeight + 1;
+      const fits = (page) => {
+        const lastSignature = page.querySelector(".notarial-signatures")?.lastElementChild;
+        return page.scrollHeight <= page.clientHeight + 1 && (!lastSignature || lastSignature.getBoundingClientRect().bottom <= page.getBoundingClientRect().bottom - geometry.signatureSafetyPx);
+      };
       const atomicNodes = (unit) => {
         const atoms = [];
         const add = (node, wrapper = null) => {
@@ -667,6 +697,7 @@
       let signatures = signatureTemplate.content.firstElementChild.cloneNode(true);
       lastPage.append(signatures);
       if (!fits(lastPage)) {
+        lastPage.dataset.signatureCarry = "true";
         signatures.remove();
         lastPage.querySelector(".notarial-legal-copy").append(continuation());
         const signaturePage = createPage(pages.length, false);
@@ -693,7 +724,7 @@
             movedHeight: signatureContent.getBoundingClientRect().height,
             lineHeight,
             previousHasText: Boolean(previousContent.textContent.trim()),
-            previousEndsOrdinal: /(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO):\s*$/.test(previousContent.textContent.trim()),
+            previousEndsOrdinal: /(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO|OCTAVO|NOVENO):\s*$/.test(previousContent.textContent.trim()),
             finalFits: fits(signaturePage)
           });
           if (stop) break;
@@ -749,11 +780,12 @@
             continuationBottom: item.querySelector(".notarial-continued")?.getBoundingClientRect().bottom ?? null,
             continuationLastLineStretched: index < pages.length - 1 && getComputedStyle(contentOf(item)).textAlignLast === "justify",
             fillCount: item.querySelectorAll(".notarial-line-fill").length,
+            signatureCarry: item.dataset.signatureCarry === "true",
             signatureBottom: group?.lastElementChild?.getBoundingClientRect().bottom ?? null,
             signatureFirstTop: group?.firstElementChild?.getBoundingClientRect().top ?? null,
             signatureRowGaps: signatureRows.slice(1).map((row, index) => row.top - signatureRows[index].bottom),
             signatureCount: group ? 1 : 0,
-            orphanHeading: /(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO):\s*$/.test(legalText.trim()),
+            orphanHeading: /(?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO|OCTAVO|NOVENO):\s*$/.test(legalText.trim()),
             closingFillSameLine: fillSameLine(item),
             pageNumber: Number(item.dataset.pageNumber),
             totalPages: pages.length
@@ -797,7 +829,7 @@
     form.elements.debtorId.addEventListener("input", (event) => { event.target.value = cedula(event.target.value); });
     form.elements.codebtorId.addEventListener("input", (event) => { event.target.value = cedula(event.target.value); });
     form.querySelectorAll("[data-notarial-variant]:not(:disabled)").forEach((item) => item.addEventListener("click", () => selectVariant(item.dataset.notarialVariant)));
-    const uppercaseFields = new Set(["debtorName", "debtorAddress", "debtorHouseNumber", "debtorSector", "debtorCity", "debtorOccupationOther", "codebtorName", "codebtorAddress", "codebtorHouseNumber", "codebtorSector", "codebtorCity", "codebtorOccupationOther"]);
+    const uppercaseFields = new Set([...FinanNotarialVehicle.fields.filter(name => name !== "vehicleYear"),"debtorName", "debtorAddress", "debtorHouseNumber", "debtorSector", "debtorCity", "debtorOccupationOther", "codebtorName", "codebtorAddress", "codebtorHouseNumber", "codebtorSector", "codebtorCity", "codebtorOccupationOther"]);
     form.addEventListener("input", (event) => {
       if (uppercaseFields.has(event.target.name)) event.target.value = event.target.value.toLocaleUpperCase("es-DO");
       updateCalculation(); updateReview();

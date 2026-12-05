@@ -1,0 +1,136 @@
+
+@media screen {
+  .vehicle-documents { color:#193650; padding:8px 0 24px; }
+  .vdoc-workspace-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,1fr); gap:18px; align-items:start; }
+  .vdoc-editor,.vdoc-review { min-width:0; }
+  .vdoc-section-nav { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; }
+  .vdoc-section-nav a { padding:8px 12px; border:1px solid #cee0ed; background:#fff; border-radius:8px; color:#175f8d; text-decoration:none; font-weight:650; }
+  .vdoc-panel { padding:18px; border:1px solid #d9e5ee; border-radius:12px; background:#fff; margin-bottom:14px; scroll-margin-top:95px; }
+  .vdoc-panel h3 { margin:0 0 14px; font-size:1.12rem; }
+  .vdoc-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+  .vdoc-panel label { display:grid; gap:5px; min-width:0; color:#31516b; font-size:.85rem; font-weight:600; }
+  .vdoc-panel :is(input,select,textarea) { width:100%; min-width:0; min-height:42px; box-sizing:border-box; padding:9px 10px; font:inherit; border:1px solid #b3c9da; border-radius:8px; background:#fff; color:#193650; }
+  .vdoc-fields label:has([name=address]) { grid-column:1/-1; }
+  .vdoc-help { color:#526b80; font-size:.8rem; margin:10px 0; line-height:1.5; }
+  .vdoc-sale-summary { background:#edf7fd; padding:10px; border-radius:8px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .vdoc-extra { margin-top:14px; }
+  .vdoc-extra summary { cursor:pointer; margin-bottom:12px; font-weight:650; }
+  .vdoc-extra>label { margin-top:12px; }
+  .vdoc-document-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .vdoc-document-tabs button { min-height:44px; border:1px solid #cbdfee; border-radius:8px; padding:8px; background:#f4f9fd; color:#244d6b; font:inherit; font-size:.82rem; cursor:pointer; }
+  .vdoc-document-tabs button[aria-pressed=true] { color:#fff; background:#17699b; border-color:#17699b; }
+  .vdoc-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .vdoc-actions button,.vehicle-documents>.gdoc-hero>button { min-height:40px; border:1px solid #bed5e6; border-radius:8px; background:#fff; color:#175f8d; padding:8px 12px; font:inherit; cursor:pointer; }
+  .vdoc-actions .primary-btn { background:#17699b; color:#fff; border-color:#17699b; }
+  .vdoc-actions button:disabled { opacity:.5; cursor:default; }
+  [data-vdoc-status] { color:#31516b; margin:12px 0 0; font-size:.82rem; }
+  [data-vdoc-status].is-error { color:#9c352d; }
+  .vdoc-review { position:sticky; top:90px; }
+  .vdoc-screen-preview { width:100%; overflow:hidden; }
+  .vdoc-preview-page { overflow:hidden; }
+  .vdoc-screen-preview .vdoc-sheet { box-sizing:border-box; width:8.5in; min-height:11in; padding:.5in; background:#fff; border:1px solid #dce7ef; transform-origin:top left; box-shadow:0 6px 18px #19365010; }
+  @media(max-width:1100px) { .vdoc-workspace-layout { grid-template-columns:minmax(0,1fr); } .vdoc-review { position:static; } }
+  @media(max-width:550px) { .vdoc-fields,.vdoc-document-tabs { grid-template-columns:minmax(0,1fr); } }
+}
+@font-face { font-family:'Myriad Pro'; src:local('Myriad Pro'),local('MyriadPro-Regular'); font-weight:400; }
+@font-face { font-family:'Myriad Pro'; src:local('Myriad Pro Bold'),local('MyriadPro-Bold'); font-weight:700; }
+.vdoc-sheet { font-family:'Myriad Pro',Arial,sans-serif; color:#17384f; font-size:10pt; line-height:1.35; }
+.vdoc-letterhead { border-top:3pt solid #17669a; padding-top:7pt; margin-bottom:13pt; }
+.vdoc-brand { display:flex; align-items:center; justify-content:space-between; gap:18pt; padding-bottom:10pt; border-bottom:1px solid #d7e3ed; }
+.vdoc-logos { display:flex; align-items:center; flex:0 0 190pt; }
+.vdoc-logos img { width:135pt; height:75pt; object-fit:cover; object-position:center; }
+.vdoc-logos img:last-child { width:170pt; height:85pt; }
+.vdoc-company { text-align:right; margin:0; padding-left:14pt; border-left:1px solid #cfdee8; }
+.vdoc-company b { font-size:11pt; }
+.vdoc-company small { display:block; font-size:8pt; color:#4a6478; line-height:1.35; }
+.vdoc-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5pt 12pt; margin-top:10pt; padding:9pt 10pt; border-left:3pt solid #17669a; border-bottom:1px solid #cfdee8; background:linear-gradient(100deg,#eaf4fb 0%,#f6f9fc 65%,#fff 100%); print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.vdoc-title h1 { font-size:15pt; letter-spacing:.2pt; color:#174e73; text-transform:uppercase; margin:0; line-height:1.2; }
+.vdoc-title>span { font-size:9pt; }
+.vdoc-number { flex-basis:100%; text-align:right; font-size:10pt; color:#17669a; }
+.vdoc-sheet h2 { font-size:10pt; text-transform:uppercase; color:#215b7c; border-bottom:1px solid #caddea; padding-bottom:4pt; margin:10pt 0 6pt; }
+.vdoc-sheet p,body[data-print-target="vehicle-documents"] #optimalPages .op-body p { text-align:justify; text-justify:inter-word; hyphens:auto; }
+.vdoc-sheet p { margin:0 0 9pt; line-height:1.35; overflow-wrap:anywhere; }
+.vdoc-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 12pt; margin:0 0 10pt; }
+.vdoc-details>div { min-width:0; display:grid; grid-template-columns:34% minmax(0,1fr); gap:6pt; padding:4pt 0; border-bottom:1px solid #e0e9ef; break-inside:avoid; }
+.vdoc-details>div:has(dt:first-child):nth-child(3):has(dd) { min-width:0; }
+.vdoc-details dt { color:#526c7f; font-size:8pt; }
+.vdoc-details dd { margin:0; font-weight:600; font-size:9pt; overflow-wrap:anywhere; }
+.vdoc-totals { width:100%; border-collapse:collapse; margin:8pt 0; font-variant-numeric:tabular-nums; font-size:9pt; }
+.vdoc-totals th,.vdoc-totals td { border-bottom:1px solid #d8e5ed; padding:4pt 7pt; }
+.vdoc-totals th { text-align:left; font-weight:500; color:#345973; }
+.vdoc-totals td { text-align:right; font-weight:600; }
+.vdoc-totals tr:nth-child(6) { background:#eaf5fb; }
+.vdoc-small { font-size:8pt; color:#4a6478; }
+.vdoc-signatures { display:flex; gap:25pt; margin-top:25pt; break-inside:avoid; }
+.vdoc-signatures>div { flex:1; min-width:0; text-align:center; }
+.vdoc-signatures span { display:block; border-top:1px solid #456477; padding-top:6pt; }
+.vdoc-signatures strong,.vdoc-signatures small { display:block; overflow-wrap:anywhere; font-size:9pt; }
+.vdoc-signatures small { font-size:8pt; margin-top:3pt; }
+.vdoc-page-footer { display:flex; justify-content:space-between; border-top:2px solid #17669a; padding-top:6pt; margin-top:10pt; font-size:8pt; color:#526c7f; }
+@media print { .vdoc-sheet { background:#fff; } }
+
+.vdoc-totals th { width:29%; }
+.vdoc-totals td { width:21%; white-space:nowrap; }
+.vdoc-totals tr:last-child { background:#eaf5fb; }
+/* Timbrado compartido VegaMotors: marca de agua real, logo completo y azul corporativo. */
+.vdoc-branded-letterhead { display:flex; flex-direction:column; border:0; padding:0; margin-bottom:6pt; }
+.vdoc-branded-heading { order:-1; display:flex; justify-content:space-between; align-items:flex-end; gap:18pt; position:relative; isolation:isolate; padding:6pt 17pt; border-bottom:3pt solid #004b82; background:linear-gradient(115deg,#006ab2,#0084c8); color:#fff; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.vdoc-branded-watermark { position:absolute; right:0; top:0; width:215pt; height:100%; object-fit:cover; opacity:.17; mix-blend-mode:multiply; pointer-events:none; z-index:-1; }
+.vdoc-branded-heading>div { position:relative; z-index:1; }
+.vdoc-branded-heading>div>span { display:block; color:#d8efff; font-size:8pt; letter-spacing:1.5pt; }
+.vdoc-branded-heading h1 { margin:4pt 0 0; font-size:24pt; line-height:1.05; letter-spacing:.3pt; color:#fff; text-transform:uppercase; }
+.vdoc-branded-reference { text-align:right; max-width:38%; flex-shrink:0; }
+.vdoc-invoice-heading h1 { font-size:36pt; line-height:1; letter-spacing:1pt; }
+.vdoc-branded-reference strong { display:block; font-size:12pt; color:#fff; margin-bottom:6pt; overflow-wrap:anywhere; }
+.vdoc-branded-reference>span { letter-spacing:0!important; font-size:9pt!important; color:#e3f3ff!important; }
+.vdoc-branded-letterhead .vdoc-brand { border-bottom:1px solid #cbdde9; padding:4pt 0 0; }
+.vdoc-branded-letterhead .vdoc-logos img { width:210pt; height:108pt; object-fit:cover; object-position:center 46%; }
+.vdoc-branded-letterhead .vdoc-logos { flex-basis:210pt; }
+.vdoc-branded-letterhead .vdoc-company { border:0; }
+.vdoc-invoice-client { padding:6pt 10pt 1pt; border-left:3pt solid #006ab2; margin-bottom:6pt; background:#f5f9fc; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.vdoc-invoice-client h2,.vdoc-invoice-vehicle h2,.vdoc-invoice-settlement h2,.vdoc-invoice-financing h2 { margin:0 0 5pt; padding-bottom:5pt; border-bottom:1px solid #d3e2ec; color:#006ab2; font-size:9pt; text-transform:uppercase; letter-spacing:.7pt; }
+.vdoc-invoice-client .vdoc-details { margin-bottom:2pt; }
+.vdoc-invoice-client .vdoc-details>div { padding:2pt 0; }
+.vdoc-invoice-vehicle { margin-bottom:6pt; }
+.vdoc-invoice-vehicle .vdoc-details { margin-bottom:0; }
+.vdoc-vehicle-details { grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 13pt; }
+.vdoc-vehicle-details>div { display:block; padding:2pt 0; }
+.vdoc-vehicle-details dt,body[data-print-target="vehicle-documents"] #optimalPages .op-body .vdoc-vehicle-details dt { font-size:8pt!important; line-height:1.2!important; margin-bottom:2pt; }
+.vdoc-invoice-settlement { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16pt; align-items:stretch; margin:0 0 6pt; break-inside:avoid; }
+.vdoc-invoice-breakdown { width:100%; margin:0; font-variant-numeric:tabular-nums; }
+.vdoc-invoice-breakdown>div { display:flex; justify-content:space-between; gap:8pt; border-bottom:1px solid #e2ebf1; padding:2pt 0; }
+.vdoc-invoice-breakdown dt { text-align:left; font-weight:400; color:#526c7f; }
+.vdoc-invoice-breakdown dd { margin:0; text-align:right; font-weight:700; overflow-wrap:anywhere; }
+.vdoc-invoice-total { padding:6pt 11pt; border:1px solid #b6d5e9; border-top:4pt solid #006ab2; background:linear-gradient(130deg,#e1eef7,#f5f9fc); color:#004b82; font-variant-numeric:tabular-nums; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.vdoc-invoice-total>span { font-size:8pt; font-weight:700; letter-spacing:1pt; }
+.vdoc-invoice-total>strong { display:block; font-size:22pt; line-height:1.12; margin:4pt 0 6pt; overflow-wrap:anywhere; }
+.vdoc-invoice-total dl { margin:0; }
+.vdoc-invoice-total dl>div { display:flex; justify-content:space-between; align-items:baseline; gap:8pt; border-top:1px solid #cbdfea; padding:3pt 0; }
+.vdoc-invoice-total dd { margin:0; text-align:right; font-weight:700; overflow-wrap:anywhere; }
+.vdoc-invoice-total dt { min-width:0; }
+.vdoc-invoice-total>small { display:block; margin-top:4pt; color:#456880; font-size:8pt; }
+.vdoc-invoice-financing { margin-bottom:5pt; break-inside:avoid; }
+.vdoc-invoice-financing dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0; border:1px solid #cbdde9; background:#f3f8fc; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.vdoc-invoice-financing dl>div { min-width:0; padding:5pt; border-right:1px solid #cbdde9; }
+.vdoc-invoice-financing dl>div:last-child { border-right:0; }
+.vdoc-invoice-financing dd { margin:3pt 0 0; font-weight:700; color:#004b82; overflow-wrap:anywhere; }
+.vdoc-invoice-financing dt,body[data-print-target="vehicle-documents"] #optimalPages .op-body .vdoc-invoice-financing dt { font-size:8pt!important; color:#456880; }
+.vdoc-branded-footer { display:block; text-align:center; line-height:1.15; padding:1.5pt 10pt; margin-top:6pt; background:#006ab2; border-top:2pt solid #004b82; color:#fff; letter-spacing:.15pt; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+@media screen { .vdoc-financing-editor { margin:0 0 16px; padding:14px; background:#f0f7fc; border:1px solid #cbdfee; border-radius:10px; } .vdoc-financing-editor h4 { margin:0 0 12px; } }
+.vdoc-authorization-party { border-left:3pt solid #006ab2; padding:6pt 9pt; background:#f2f8fc; margin:0 0 9pt; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.vdoc-authorization-party h2 { margin:0 0 4pt; color:#006ab2; font-size:9pt; }
+.vdoc-authorization-party>strong { display:block; color:#004b82; overflow-wrap:anywhere; font-size:11pt; }
+.vdoc-authorization-party p { margin:4pt 0 0; }
+@media screen { .vdoc-company-fields { margin-top:14px; } .vdoc-document-tabs>button:last-child:nth-child(odd) { grid-column:1/-1; } }
+@media screen { .vehicle-documents [hidden] { display:none!important; } }
+/* La autorización incorpora ambas marcas y su propio interlineado. */
+.vdoc-authorization-sheet { line-height:1.5; }
+.vdoc-authorization-sheet p { line-height:1.5; margin-bottom:1.5em; }
+.vdoc-authorization-sheet .vdoc-logos { flex-basis:325pt; gap:10pt; }
+.vdoc-authorization-sheet .vdoc-brand { gap:12pt; }
+.vdoc-authorization-sheet .vdoc-logos .vdoc-mm-logo { width:125pt; height:90pt; object-fit:cover; object-position:center; }
+.vdoc-authorization-sheet .vdoc-logos img:last-child { width:190pt; height:98pt; object-fit:cover; object-position:center 46%; }
+.vdoc-authorization-sheet .vdoc-company { min-width:0; padding-left:0; }
+.vdoc-authorization-sheet .vdoc-authorization-party p { margin-bottom:0; }
+
+.vdoc-branded-footer strong,.vdoc-branded-footer>span { display:block; font-size:8pt; overflow-wrap:anywhere; }

@@ -529,3 +529,11 @@
 @media screen {
   .notarial-preview-panel .notarial-preview-pages.notarial-print-report.is-measuring { max-width:100%!important; box-sizing:border-box; }
 }
+@media screen {
+  .notarial-vehicle-fields { min-width:0; margin:18px 0; padding:18px; border:1px solid #c8deed; border-radius:12px; background:#f3f8fc; }
+  .notarial-vehicle-fields legend { color:#175781; padding:0 8px; font-weight:700; }
+  .notarial-vehicle-fields>p { color:#4f6e84; font-size:.86rem; margin:0 0 14px; }
+  .notarial-workspace [data-notarial-vehicle][hidden],.notarial-workspace [data-notarial-review-vehicle][hidden] { display:none!important; }
+}
+.notarial-print-report.is-measuring .notarial-print-page--vehicle .notarial-signatures { row-gap:7mm; }
+@media print { .notarial-print-page--vehicle .notarial-signatures { row-gap:7mm; } }
