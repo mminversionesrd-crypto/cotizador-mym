@@ -4,7 +4,7 @@
   window.installNotarialPromissory = function installNotarialPromissory() {
     const menu = document.querySelector("#formalMenuCards");
     const shell = document.querySelector(".app-shell");
-    if (!menu || !shell || document.querySelector("#notarialPromissoryWorkspace")) return;
+    if (!menu || !shell || document.querySelector("#documentWorkspace-notarial-promissory")) return;
 
     const NOTARY = {
       displayName: "Licda. Deyanira Mercedes Holguín",
@@ -148,25 +148,23 @@
             <label>Modalidad <select name="frequency" required><option value="monthly">Mensual</option><option value="biweekly">Quincenal</option><option value="weekly">Semanal</option></select></label>
             <label>Cantidad de cuotas <input name="installments" type="number" min="1" required placeholder="Ej. 6"></label>
             <label class="span-two">Método de cálculo <select name="calculationMode" required><option value="absolute">Saldo absoluto</option><option value="declining">Saldo insoluto · cuota fija</option><option value="bullet">Interés periódico y capital al término</option></select></label>
+            <label>Cuota acordada (RD$) · opcional<input name="agreedPayment" type="number" min="0" step="0.01" placeholder="Vacío: usar cuota calculada"></label>
             <label>Fecha de desembolso <input name="disbursementDate" type="date" required></label>
             <label>Primera cuota <input name="firstDueDate" type="date" required></label>
             <label>Fecha final · automática <input name="finalDueDate" type="date" readonly aria-label="Fecha final calculada automáticamente"></label>
             <label>Mora mensual pactada (%) <input name="lateRate" type="number" min="0" step="0.01" required placeholder="Escribe la tasa acordada"></label>
-            <label class="span-two">Concepto del préstamo <select name="loanPurpose" required>${optionList(["Préstamo personal", "Préstamo comercial o capital de trabajo", "Financiamiento de motocicleta", "Saldo financiado de motocicleta", "Financiamiento de smartphone", "Financiamiento de electrodoméstico", "Otro"], "Préstamo personal")}</select></label>
           </div>
           <fieldset class="notarial-vehicle-fields" data-notarial-vehicle hidden><legend>Motocicleta en garantía</legend>
-            <p>Identifica la unidad del contrato. En registro y placa puedes escribir el número o su estado real, como En trámite.</p>
+            <p>Identifica la unidad del contrato. En la placa puedes escribir el número o su estado real, como En trámite.</p>
             <div class="application-fields four-columns">
               <label>Marca <input name="vehicleBrand" maxlength="80" placeholder="Marca de la motocicleta"></label>
               <label>Modelo <input name="vehicleModel" maxlength="80" placeholder="Modelo exacto"></label>
               <label>Año de fabricación <input name="vehicleYear" type="number" min="1900" max="2100" step="1"></label>
               <label>Color <input name="vehicleColor" maxlength="80"></label>
-              <label>Número de registro o estado <input name="vehicleRegistration" maxlength="80" placeholder="Número o En trámite"></label>
               <label>Placa o estado <input name="vehiclePlate" maxlength="80" placeholder="Número o En trámite"></label>
               <label class="span-two">Chasis <input name="vehicleChassis" maxlength="80" placeholder="Transcribe el chasis completo"></label>
             </div>
           </fieldset>
-          <label class="notarial-confirmation"><input name="disbursementConfirmed" type="checkbox"><span><b>Confirmo que el capital ya fue desembolsado</b><small>La versión final no se habilita hasta confirmar este hecho. La fecha indicada debe corresponder al desembolso real.</small></span></label>
           <aside class="notarial-calculation" aria-live="polite">
             <div><span>Cuota regular</span><strong data-calc="payment">RD$0.00</strong></div>
             <div><span>Interés total</span><strong data-calc="interest">RD$0.00</strong></div>
@@ -178,6 +176,13 @@
         </section>
 
         <section class="notarial-section notarial-review-section" id="notarialPanelReview" data-notarial-panel="4" hidden>
+          <h3>Vista previa y márgenes de impresión</h3><p>Hoja Carta · Ajusta los márgenes en milímetros; la vista previa se actualiza antes de imprimir.</p>
+          <div class="application-fields four-columns">
+          <label>Superior (mm)<input name="marginTop" type="number" min="8" max="25" step="0.1" value="12.7"></label>
+          <label>Inferior (mm)<input name="marginBottom" type="number" min="8" max="25" step="0.1" value="12.7"></label>
+          <label>Izquierdo (mm)<input name="marginLeft" type="number" min="8" max="25" step="0.1" value="15.7"></label>
+          <label>Derecho (mm)<input name="marginRight" type="number" min="8" max="25" step="0.1" value="15.7"></label>
+          </div>
           <div class="notarial-section-heading"><span>04</span><div><p>Control final</p><h3>Revisión antes de imprimir</h3></div></div>
           <div class="notarial-review" aria-live="polite">
             <div><span>Acto y folios</span><strong data-review="control">Pendiente</strong></div>
@@ -259,10 +264,10 @@
     const FORM_STAGES = {
       1: { name: "Control del acto", help: "Completa la identificación del instrumento.", fields: ["actNumber", "folioStart", "actDate", "actCity", "actProvince", "printFont"] },
       2: { name: "Comparecientes", help: "Identifica al acreedor y al deudor sin repetir datos.", fields: ["creditorName", "creditorId", "creditorAddress", "debtorName", "debtorId", "debtorNationality", "debtorCivilStatus", "debtorOccupation", "debtorAddress", "debtorHouseNumber", "debtorSector", "debtorCity", "debtorProvince"] },
-      3: { name: "Condiciones financieras", help: "Define capital, tasa, calendario y desembolso.", fields: ["principal", "rate", "frequency", "installments", "calculationMode", "disbursementDate", "firstDueDate", "lateRate", "loanPurpose", "disbursementConfirmed"] },
+      3: { name: "Condiciones financieras", help: "Define capital, tasa, calendario y desembolso.", fields: ["principal", "rate", "frequency", "installments", "calculationMode", "disbursementDate", "firstDueDate", "lateRate"] },
       4: { name: "Revisión final", help: "Confirma el resumen y revisa el documento antes de imprimir.", fields: [] }
     };
-    const fieldIsComplete = (name) => name === "disbursementConfirmed" ? form.elements[name].checked : Boolean(value(name));
+    const fieldIsComplete = (name) => Boolean(value(name));
     const stageIsComplete = (step) => step === 4 ? !validate() : FORM_STAGES[step].fields.every(fieldIsComplete) && (step !== 2 || !hasCodebtor() || codebtorFields.every(fieldIsComplete)) && (step !== 3 || !hasVehicle() || !FinanNotarialVehicle.validate(vehicleValues()));
 
     function selectVariant(variant) {
@@ -354,29 +359,10 @@
       biweekly: { singular: "QUINCENAL", plural: "QUINCENALES", unit: "quincena", add: (date, count) => date.setUTCDate(date.getUTCDate() + (15 * count)) },
       weekly: { singular: "SEMANAL", plural: "SEMANALES", unit: "semana", add: (date, count) => date.setUTCDate(date.getUTCDate() + (7 * count)) }
     })[value("frequency") || "monthly"];
+    const creditOptions = () => ({principal:value("principal"),rate:value("rate"),installments:value("installments"),frequency:value("frequency"),mode:value("calculationMode"),firstDueDate:value("firstDueDate")});
     const calculate = () => {
-      const principal = numeric(value("principal"));
-      const rate = numeric(value("rate")) / 100;
-      const installments = Math.max(0, Math.floor(numeric(value("installments"))));
-      const mode = value("calculationMode");
-      let payment = 0; let interest = 0; let total = 0; let finalPayment = 0;
-      if (principal > 0 && installments > 0) {
-        if (mode === "declining") {
-          payment = rate ? principal * (rate * ((1 + rate) ** installments)) / (((1 + rate) ** installments) - 1) : principal / installments;
-          total = payment * installments; interest = total - principal; finalPayment = payment;
-        } else if (mode === "bullet") {
-          payment = principal * rate; interest = payment * installments; total = principal + interest; finalPayment = principal + payment;
-        } else {
-          interest = principal * rate * installments; total = principal + interest; payment = total / installments; finalPayment = payment;
-        }
-      }
-      let dueDate = "";
-      if (value("firstDueDate") && installments) {
-        const date = new Date(`${value("firstDueDate")}T00:00:00Z`);
-        frequencyMeta().add(date, installments - 1);
-        dueDate = date.toISOString().slice(0, 10);
-      }
-      return { principal, rate, installments, mode, payment, interest, total, finalPayment, dueDate };
+      try { return VehicleCredit.calculate(creditOptions()); }
+      catch { return {principal:numeric(value("principal")),rate:numeric(value("rate"))/100,installments:Math.max(0,Math.floor(numeric(value("installments")))),mode:value("calculationMode"),payment:0,interest:0,total:0,finalPayment:0,dueDate:"",rows:[]}; }
     };
     const modeLabel = (mode) => ({ absolute: "saldo absoluto", declining: "saldo insoluto con cuota fija", bullet: "interés periódico y capital al término" })[mode] || "saldo absoluto";
 
@@ -440,14 +426,19 @@
       if (String(value("debtorId")).replace(/\D/g, "").length !== 11) return { field: "debtorId", message: "La cédula del deudor debe tener 11 dígitos." };
       if (hasCodebtor() && String(value("codebtorId")).replace(/\D/g, "").length !== 11) return { field: "codebtorId", message: "La cédula del codeudor debe tener 11 dígitos." };
       if (hasCodebtor() && value("debtorId") === value("codebtorId")) return { field: "codebtorId", message: "El codeudor debe ser una persona distinta del deudor principal." };
-      if (numeric(value("folioEnd")) < numeric(value("folioStart"))) return { field: "folioEnd", message: "El folio final no puede ser menor que el folio inicial." };
       if (!Number.isInteger(numeric(value("installments")))) return {field:"installments",message:"La cantidad de cuotas debe ser un número entero."};
       if (numeric(value("rate")) < 0 || numeric(value("lateRate")) < 0) return {field:"rate",message:"La tasa y la mora no pueden ser negativas."};
+      if (workspace.dataset.embedded && !value("agreedPayment")) return {field:"agreedPayment",message:"Completa el monto de la cuota acordada."};
+      const creditProblem=VehicleCredit.validate(creditOptions());
+      if(creditProblem)return {...creditProblem,field:creditProblem.field==='mode'?'calculationMode':creditProblem.field==='installments'?'installments':creditProblem.field};
+      if (value("agreedPayment")) {
+        const payment = Number(value("agreedPayment"));
+        if (!Number.isFinite(payment) || payment < 0 || (payment === 0 && value("calculationMode") !== "bullet") || Math.abs(payment - calculate().payment) > .02) return {field:"agreedPayment",message:`La cuota acordada debe coincidir con la tasa, el plazo y el método de cálculo. Cuota calculada: ${money(calculate().payment)}. Revisa las condiciones.`};
+      }
       if (numeric(value("principal")) <= 0 || numeric(value("installments")) < 1) return { field: "principal", message: "El capital y la cantidad de cuotas deben ser mayores que cero." };
       if (value("debtorOccupation") === "Otra" && !value("debtorOccupationOther")) return { field: "debtorOccupationOther", message: "Escribe la ocupación del deudor." };
       if (hasCodebtor() && value("codebtorOccupation") === "Otra" && !value("codebtorOccupationOther")) return { field: "codebtorOccupationOther", message: "Escribe la ocupación del codeudor." };
       if (value("firstDueDate") < value("disbursementDate")) return { field: "firstDueDate", message: "La primera cuota no puede ser anterior al desembolso." };
-      if (!form.elements.disbursementConfirmed.checked) return { field: "disbursementConfirmed", message: "Confirma que el capital fue desembolsado antes de preparar la versión final." };
       return null;
     }
 
@@ -507,12 +498,17 @@
     }
 
     function renderPrint() {
-      const geometry = FinanPageGeometry.letterPageGeometry();
+      const margins = Object.fromEntries(["Top", "Bottom", "Left", "Right"].map(side => [side.toLowerCase(), Math.min(25, Math.max(8, Number(value(`margin${side}`)) || 12.7))]));
+      const geometry = FinanPageGeometry.letterPageGeometry(margins);
+      let pageStyle = document.getElementById("notarialPageMargins");
+      if (!pageStyle) { pageStyle = document.createElement("style"); pageStyle.id = "notarialPageMargins"; document.head.append(pageStyle); }
+      pageStyle.textContent = `@media print { @page notarial-letter { size:letter portrait; margin:${margins.top}mm ${margins.right}mm ${margins.bottom}mm ${margins.left}mm; } }`;
       [report, previewPages].forEach((surface) => {
         surface.style.setProperty("--notarial-content-width", `${geometry.contentWidthIn}in`);
         surface.style.setProperty("--notarial-content-height", `${geometry.contentHeightIn}in`);
       });
       const result = calculate();
+      if (value("agreedPayment") && value("calculationMode") !== "bullet") result.payment = Number(value("agreedPayment"));
       const fontClass = FinanNotarialFonts.selectNotarialFont(value("printFont")).className;
       const person = (prefix) => {
         const isWoman = value(`${prefix}Gender`) === "female";
@@ -531,21 +527,15 @@
       const termUnit = termUnits[frequency.unit]?.[result.installments === 1 ? 0 : 1] || "PERÍODOS";
       const periodicRate = `${decimalWords(value("rate"))} POR CIENTO (${numeric(value("rate")).toFixed(2)}%) ${frequency.singular}`;
       const paymentText = result.mode === "bullet"
-        ? `mediante <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) PAGOS</strong> de intereses de <strong>${amountWords(result.payment)} (${money(result.payment)})</strong>, y un pago final de capital e interés ascendente a <strong>${amountWords(result.finalPayment)} (${money(result.finalPayment)})</strong>`
+        ? `mediante <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) PAGOS</strong> de intereses de <strong>${amountWords(result.payment)} (${money(result.payment)})</strong>, incluyendo en el último pago el capital, para una última cuota de <strong>${amountWords(result.finalPayment)} (${money(result.finalPayment)})</strong>`
         : `mediante <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) CUOTAS</strong> ascendentes a <strong>${amountWords(result.payment)} (${money(result.payment)})</strong>, cuotas <strong>IGUALES, ${escape(frequency.plural).toLocaleUpperCase("es-DO")} Y CONSECUTIVAS</strong>`;
+      const finalAdjustment = result.mode !== "bullet" && Math.abs(result.finalPayment-result.payment)>.005 ? `, salvo la última cuota, que será de <strong>${amountWords(result.finalPayment)} (${money(result.finalPayment)})</strong> por ajuste de centavos` : "";
       const basis = result.mode === "declining" ? "sobre saldo insoluto" : result.mode === "bullet" ? "sobre el capital pendiente hasta su vencimiento" : "sobre saldo absoluto";
       const latePenalty = `<strong class="notarial-no-break">${decimalWords(value("lateRate"))} (${numeric(value("lateRate")).toFixed(2)}%) POR CIENTO MENSUAL</strong>`;
       const vehicleClauses = hasVehicle() ? FinanNotarialVehicle.compose({vehicle:vehicleValues(),role:parties.role,plural:hasCodebtor()}) : null;
       const ordinals = vehicleClauses?.ordinal || {interest:"TERCERO",acceleration:"CUARTO",assets:"QUINTO",public:"SEXTO",domicile:"SÉPTIMO"};
       const fourthClause = `<strong data-notarial-article>${ordinals.acceleration}:</strong> ${parties.fourthClause} <strong>${escape(frequency.singular).toLocaleUpperCase("es-DO")}</strong>, ${parties.fourthConsequence} <strong>EL ACREEDOR</strong> para reclamar el total de la deuda;<span data-notarial-break> así como los accesorios de un ${latePenalty} sobre la suma vencida;</span>`;
-      const confirmedDisbursement = form.elements.disbursementConfirmed.checked;
-      const debtOrigin = confirmedDisbursement
-        ? `con ocasión de <strong>${escape(value("loanPurpose").toLocaleUpperCase("es-DO"))}</strong>, cuyo capital fue desembolsado en fecha <strong>${escape(dateWords(value("disbursementDate")))}</strong>`
-        : `con ocasión de <strong>${escape(value("loanPurpose").toLocaleUpperCase("es-DO"))}</strong>, con <strong>DESEMBOLSO PENDIENTE DE CONFIRMACIÓN</strong>`;
-      const termOrigin = confirmedDisbursement
-        ? `a partir del desembolso efectuado en fecha <strong>${escape(dateWords(value("disbursementDate")))}</strong>`
-        : `a partir del desembolso, cuya realización permanece <strong>PENDIENTE DE CONFIRMACIÓN</strong>`;
-      const legalHtml = `En la provincia de <strong>${escape(value("actProvince").toLocaleUpperCase("es-DO"))}</strong>, República Dominicana, a los <strong>${escape(dateWords(value("actDate")))}</strong>. Por ante mí, <strong>${escape(NOTARY.legalName)}</strong>, ${escape(NOTARY.role)}, inscrita en el Colegio Dominicano de Notarios bajo el No. <strong>${escape(NOTARY.license)}</strong>, portadora de la cédula de identidad y electoral marcada con el número <strong>${escape(NOTARY.id)}</strong>, con mi estudio abierto en el <strong>${escape(NOTARY.office).toLocaleUpperCase("es-DO")}</strong>, República Dominicana. En presencia de los señores <strong>${escape(WITNESSES[0].name)}</strong> y <strong>${escape(WITNESSES[1].name)}</strong>, dominicanos, mayores de edad, solteros, portadores de las cédulas de identidad y electorales marcadas con los números <strong>${escape(WITNESSES[0].id)}</strong> y <strong>${escape(WITNESSES[1].id)}</strong>, domiciliados y residentes en <strong>${escape(WITNESSES[0].address).toLocaleUpperCase("es-DO")}</strong> y <strong>${escape(WITNESSES[1].address).toLocaleUpperCase("es-DO")}</strong>, respectivamente, de esta ciudad de La Vega; testigos instrumentales libres de tachas exigidas por la ley. <strong>HAN COMPARECIDO LIBRE Y VOLUNTARIAMENTE:</strong> De una parte, el señor <strong>${escape(value("creditorName").toLocaleUpperCase("es-DO"))}</strong>, dominicano, mayor de edad, soltero, empresario, domiciliado en <strong>${escape(value("creditorAddress").toLocaleUpperCase("es-DO"))}</strong>, portador de la cédula de identidad y electoral número <strong>${escape(value("creditorId"))}</strong>, quien en lo adelante se denominará <strong>EL ACREEDOR</strong>; y de la otra parte, ${parties.appearance} <strong data-notarial-article>PRIMERO:</strong> ${parties.firstClause} <strong>${escape(amountWords(result.principal))} (${money(result.principal)})</strong>, ${debtOrigin}; <strong data-notarial-article>SEGUNDO:</strong> ${parties.secondClause}${vehicleClauses ? ` <strong data-notarial-article>TERCERO:</strong> ${vehicleClauses.guarantee}` : ""} <strong data-notarial-article>${ordinals.interest}:</strong> ${parties.thirdClause} <strong>${escape(periodicRate).toLocaleUpperCase("es-DO")}</strong>, <strong>${escape(basis).toLocaleUpperCase("es-DO")}</strong>, pagaderos ${paymentText}, en un término de <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) ${termUnit}</strong> ${termOrigin}, sin necesidad de puesta en mora o advertencia ulterior en tal sentido; ${fourthClause} <strong data-notarial-article>${ordinals.assets}:</strong> ${parties.fifthClause} <strong data-notarial-article>${ordinals.public}:</strong> Que las partes han decidido dar fe pública a su otorgamiento, conforme a las disposiciones legales que resulten aplicables, sin que este sistema garantice su aceptación judicial;${vehicleClauses ? ` <strong data-notarial-article>OCTAVO:</strong> ${vehicleClauses.execution}` : ""} <strong data-notarial-article>${ordinals.domicile}:</strong> Que las partes hacen formal elección de domicilio y residencia en las direcciones anteriormente señaladas. Las declaraciones contenidas en el presente acto fueron realizadas de manera personal, libre y voluntaria por los comparecientes ante mí, quienes han firmado junto a mí el presente acto una vez que hemos leído en alta voz su contenido y comprobado que constituye la fiel transcripción de la declaración de voluntad hecha por ellos. Por todo lo cual rubricamos el presente acto en cada una de sus fojas, y yo certifico y doy fe.<span class="notarial-closing-rule" aria-hidden="true"></span>`;
+      const legalHtml = `En la provincia de <strong>${escape(value("actProvince").toLocaleUpperCase("es-DO"))}</strong>, República Dominicana, a los <strong>${escape(dateWords(value("actDate")))}</strong>. Por ante mí, <strong>${escape(NOTARY.legalName)}</strong>, ${escape(NOTARY.role)}, inscrita en el Colegio Dominicano de Notarios bajo el No. <strong>${escape(NOTARY.license)}</strong>, portadora de la cédula de identidad y electoral marcada con el número <strong>${escape(NOTARY.id)}</strong>, con mi estudio abierto en el <strong>${escape(NOTARY.office).toLocaleUpperCase("es-DO")}</strong>, República Dominicana. En presencia de los señores <strong>${escape(WITNESSES[0].name)}</strong> y <strong>${escape(WITNESSES[1].name)}</strong>, dominicanos, mayores de edad, solteros, portadores de las cédulas de identidad y electorales marcadas con los números <strong>${escape(WITNESSES[0].id)}</strong> y <strong>${escape(WITNESSES[1].id)}</strong>, domiciliados y residentes en <strong>${escape(WITNESSES[0].address).toLocaleUpperCase("es-DO")}</strong> y <strong>${escape(WITNESSES[1].address).toLocaleUpperCase("es-DO")}</strong>, respectivamente, de esta ciudad de La Vega; testigos instrumentales libres de tachas exigidas por la ley. <strong>HAN COMPARECIDO LIBRE Y VOLUNTARIAMENTE:</strong> De una parte, el señor <strong>${escape(value("creditorName").toLocaleUpperCase("es-DO"))}</strong>, dominicano, mayor de edad, soltero, empresario, domiciliado en <strong>${escape(value("creditorAddress").toLocaleUpperCase("es-DO"))}</strong>, portador de la cédula de identidad y electoral número <strong>${escape(value("creditorId"))}</strong>, quien en lo adelante se denominará <strong>EL ACREEDOR</strong>; y de la otra parte, ${parties.appearance} <strong data-notarial-article>PRIMERO:</strong> ${parties.firstClause} <strong>${escape(amountWords(result.principal))} (${money(result.principal)})</strong>; <strong data-notarial-article>SEGUNDO:</strong> ${parties.secondClause}${vehicleClauses ? ` <strong data-notarial-article>TERCERO:</strong> ${vehicleClauses.guarantee}` : ""} <strong data-notarial-article>${ordinals.interest}:</strong> ${parties.thirdClause} <strong>${escape(periodicRate).toLocaleUpperCase("es-DO")}</strong>, <strong>${escape(basis).toLocaleUpperCase("es-DO")}</strong>, pagaderos ${paymentText}${finalAdjustment}, en un término de <strong>${integerWords(result.installments)} (${String(result.installments).padStart(2, "0")}) ${termUnit}</strong>, sin necesidad de puesta en mora o advertencia ulterior en tal sentido; ${fourthClause} <strong data-notarial-article>${ordinals.assets}:</strong> ${parties.fifthClause} <strong data-notarial-article>${ordinals.public}:</strong> Que las partes han decidido dar fe pública a su otorgamiento, conforme a las disposiciones legales que resulten aplicables, sin que este sistema garantice su aceptación judicial;${vehicleClauses ? ` <strong data-notarial-article>OCTAVO:</strong> ${vehicleClauses.execution}` : ""} <strong data-notarial-article>${ordinals.domicile}:</strong> Que las partes hacen formal elección de domicilio y residencia en las direcciones anteriormente señaladas. Las declaraciones contenidas en el presente acto fueron realizadas de manera personal, libre y voluntaria por los comparecientes ante mí, quienes han firmado junto a mí el presente acto una vez que hemos leído en alta voz su contenido y comprobado que constituye la fiel transcripción de la declaración de voluntad hecha por ellos. Por todo lo cual rubricamos el presente acto en cada una de sus fojas, y yo certifico y doy fe.<span class="notarial-closing-rule" aria-hidden="true"></span>`;
       const signaturesHtml = `<section class="notarial-signatures">${debtorSignatures}<div><span></span><b>${escape(WITNESSES[0].name)}</b><small>Testigo instrumental</small></div><div><span></span><b>${escape(WITNESSES[1].name)}</b><small>Testigo instrumental</small></div><div class="wide"><span></span><b>${escape(value("creditorName")).toUpperCase()}</b><small>ACREEDOR</small></div><div class="wide notary"><span></span><b>${escape(NOTARY.legalName)}</b><small>Abogada Notaria · Matrícula No. ${escape(NOTARY.license)}</small></div></section>`;
       const source = document.createElement("p");
       source.innerHTML = legalHtml;
@@ -742,7 +732,7 @@
       const closingMode = FinanPaginationEngine.pageClosingMode({ pageIndex: pages.length - 1, totalPages: pages.length, legalText: contentOf(pages.at(-1)).textContent });
       pages.forEach((item, index) => {
         item.classList.toggle("notarial-print-page--flows-on", index < pages.length - 1);
-        if (index === pages.length - 1 && closingMode === "final-fill") FinanLineFinisher.fillTrailingLine(contentOf(item));
+        if (index < pages.length - 1 || closingMode === "final-fill") FinanLineFinisher.fillTrailingLine(contentOf(item));
         item.querySelector(".notarial-continued")?.setAttribute("data-follows-page", String(index + 2));
       });
       const legalTextOf = (item) => {
@@ -780,6 +770,7 @@
             continuationBottom: item.querySelector(".notarial-continued")?.getBoundingClientRect().bottom ?? null,
             continuationLastLineStretched: index < pages.length - 1 && getComputedStyle(contentOf(item)).textAlignLast === "justify",
             fillCount: item.querySelectorAll(".notarial-line-fill").length,
+            continuationFillSameLine: index < pages.length - 1 && fillSameLine(item),
             signatureCarry: item.dataset.signatureCarry === "true",
             signatureBottom: group?.lastElementChild?.getBoundingClientRect().bottom ?? null,
             signatureFirstTop: group?.firstElementChild?.getBoundingClientRect().top ?? null,
@@ -843,8 +834,71 @@
     backButton.addEventListener("click", () => setFormStep(currentFormStep - 1, true));
     nextButton.addEventListener("click", () => setFormStep(currentFormStep + 1, true));
     form.querySelector("[data-notarial-clear]").addEventListener("click", reset);
+    let printDialog;
+    let printDialogRevision = 0;
+    function openNotarialPrintDialog() {
+      if (!printDialog) {
+        printDialog = document.createElement("dialog");
+        printDialog.id = "notarialPrintDialog";
+        printDialog.setAttribute("aria-label", "Configurar y revisar impresión del pagaré");
+        printDialog.innerHTML = `<header><h2>Impresión · revisar antes de imprimir</h2><button type="button" data-np="close">Cerrar</button></header>
+          <p>Papel Carta · Vertical · Misma composición en vista previa e impresión.</p>
+          <form class="application-fields four-columns"></form>
+          <div class="notarial-modal-actions"><button type="button" data-np="apply">Aplicar y revisar</button><button type="button" data-np="print">Imprimir / guardar PDF</button></div>
+          <p role="status" data-np-status></p><div class="notarial-modal-preview"></div>`;
+        document.body.append(printDialog);
+        const settings = printDialog.querySelector("form");
+        for (const name of ["marginTop", "marginRight", "marginBottom", "marginLeft", "printFont"]) {
+          const original = form.elements[name];
+          const label = original.closest("label").cloneNode(true);
+          label.querySelector("input,select").value = original.value;
+          settings.append(label);
+        }
+        settings.addEventListener("submit", e => e.preventDefault());
+        settings.addEventListener("input", () => {
+          printDialogRevision++;
+          printDialog.dataset.ready = "false";
+          printDialog.querySelector('[data-np="print"]').disabled = true;
+          printDialog.querySelector('[data-np-status]').textContent = "Pulsa Aplicar y revisar para actualizar las páginas.";
+        });
+        printDialog.addEventListener("click", async e => {
+          const action = e.target.closest("[data-np]")?.dataset.np;
+          if (action === "close") printDialog.close();
+          if (action === "apply") {
+            if (!settings.reportValidity()) return;
+            const revision = ++printDialogRevision;
+            for (const input of settings.elements) if (input.name) form.elements[input.name].value = input.value;
+            printDialog.dataset.ready = "false";
+            printDialog.querySelector('[data-np="print"]').disabled = true;
+            await FinanNotarialFonts.waitForNotarialFont(document.fonts, value("printFont")).catch(() => {});
+            if (revision !== printDialogRevision) return;
+            updateNotarialPrintDialog();
+            refreshLivePreview();
+          }
+          if (action === "print" && printDialog.dataset.ready === "true") window.print();
+        });
+      }
+      for (const input of printDialog.querySelector("form").elements) if (input.name) input.value = form.elements[input.name].value;
+      if (!printDialog.open) printDialog.showModal();
+      updateNotarialPrintDialog();
+    }
+    function updateNotarialPrintDialog() {
+      const valid = renderPrint();
+      const clone = report.cloneNode(true);
+      clone.removeAttribute("id");
+      clone.classList.add("is-measuring", "notarial-modal-report");
+      printDialog.querySelector(".notarial-modal-preview").replaceChildren(clone);
+      printDialog.dataset.ready = String(valid);
+      printDialog.wordSourceRevision = valid && document.querySelector('#vehicleDocumentsWorkspace')?.hidden === false ? window.VehicleDocuments?.exportContext().revision : null;
+      printDialog.querySelector('[data-np="print"]').disabled = !valid;
+      printDialog.querySelector('[data-np-status]').textContent = valid ? `${report.dataset.pageCount} páginas Carta · Texto íntegro y firmas verificadas.` : "La composición necesita revisión. Ajusta los márgenes antes de imprimir.";
+    }
     form.querySelector("[data-notarial-print]").addEventListener("click", async () => {
       const problem = validate();
+      for (const side of ["Top", "Bottom", "Left", "Right"]) {
+        const field = form.elements[`margin${side}`];
+        if (!field.checkValidity() || !field.value) { setFormStep(4); field.reportValidity(); return; }
+      }
       if (problem) {
         status.className = "application-status is-error";
         status.textContent = problem.message;
@@ -866,8 +920,35 @@
       status.className = "application-status is-success";
       const pageCount = Number(report.dataset.pageCount || 1);
       status.textContent = `Pagaré preparado en ${pageCount} ${pageCount === 1 ? "página" : "páginas"} Carta, con texto íntegro y folios consecutivos. Revisa la vista previa antes de imprimir.`;
-      window.print();
+      openNotarialPrintDialog();
     });
+    document.addEventListener("keydown", event => {
+      const panel = document.getElementById("documentWorkspace-notarial-promissory");
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p" && panel && !panel.hidden) {
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (printDialog?.open) { if (printDialog.dataset.ready === "true") window.print(); }
+        else form.querySelector("[data-notarial-print]").click();
+      }
+    }, true);
+    window.NotarialPromissory = {
+      snapshot() { return {...Object.fromEntries(new FormData(form)), ...Object.fromEntries([...form.elements].filter(field=>field.name?.startsWith("codebtor")).map(field=>[field.name,field.value])), variant:notarialVariant}; },
+      mount(host, snapshot = {}, shared = {}) {
+        reset();
+        for (const [name, val] of Object.entries({...snapshot, ...shared})) {
+          const field = form.elements[name];
+          if (!field || name === "variant") continue;
+          if (field instanceof RadioNodeList) field.value = val;
+          else if (field.type !== "checkbox") field.value = val;
+        }
+        selectVariant(snapshot.variant === "vehicle-double" ? "vehicle-double" : "vehicle-single");
+        for (const name of ["debtorName","debtorId","debtorAddress",...FinanNotarialVehicle.fields]) if (form.elements[name]?.tagName === "INPUT") form.elements[name].readOnly = true;
+        host.append(workspace); workspace.hidden = false; workspace.dataset.embedded = "vehicle";
+        updateCalculation(); setFormStep(1); queueLivePreview();
+      },
+      detach() { if (workspace.dataset.embedded) { for(const name of ["debtorName","debtorId","debtorAddress",...FinanNotarialVehicle.fields]) if(form.elements[name]) form.elements[name].readOnly=false; shell.append(workspace); workspace.hidden = true; delete workspace.dataset.embedded; } },
+      reset,
+      validate
+    };
     button.addEventListener("click", () => window.selectCotizadorWorkspace?.("notarial-promissory"));
     reset();
     document.fonts?.ready?.then(queueLivePreview);

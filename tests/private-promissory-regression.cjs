@@ -1,3 +1,4 @@
+const {editQuoteField}=require('./quote-editor-helpers.cjs');
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -13,12 +14,13 @@ const { chromium } = require("playwright");
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
     page.setDefaultTimeout(5000);
     await page.goto(pathToFileURL(path.resolve(__dirname, "..", "index.html")).href, { waitUntil: "domcontentloaded" });
-    await page.locator('[data-workspace-target="quote"]').first().click();
+    await page.evaluate(() => SystemHome.openTool('quote'));
 
-    await page.locator("#productAmount").fill("60000");
-    await page.locator("#downPayment").fill("10000");
-    await page.locator("#monthlyRate").fill("3");
-    await page.locator("#termSelect").fill("12");
+    await editQuoteField(page,"#productAmount","60000");
+    await editQuoteField(page,"#downPayment","10000");
+    await editQuoteField(page,"#monthlyRate","3");
+    await editQuoteField(page,"#termSelect","12");
+    await editQuoteField(page,'#firstPaymentDate','2027-01-08');
     await page.locator("label:has(#includeCustomerData)").click();
     await page.locator("#customerFirstNames").fill("Ana María");
     await page.locator("#customerLastNames").fill("Pérez Gómez");
@@ -88,7 +90,7 @@ const { chromium } = require("playwright");
     assert.equal(await report.locator(".private-promissory-signature--codebtor").count(), 0, "sin codeudor no debe imprimirse su firma");
 
     await page.locator("#closePrivatePromissoryBtn").click();
-    await page.locator("#termSelect").fill("36");
+    await editQuoteField(page,"#termSelect","36");
     await page.locator("#openPrivatePromissoryBtn").click();
     await page.locator("#generatePrivatePromissoryBtn").click();
     assert.equal(await report.locator("tbody tr").count(), 36, "el documento multipágina debe conservar todas las cuotas");

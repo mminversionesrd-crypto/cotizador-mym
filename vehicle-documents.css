@@ -134,3 +134,56 @@
 .vdoc-authorization-sheet .vdoc-authorization-party p { margin-bottom:0; }
 
 .vdoc-branded-footer strong,.vdoc-branded-footer>span { display:block; font-size:8pt; overflow-wrap:anywhere; }
+
+.vehicle-documents .vdoc-workspace-layout[hidden],.vehicle-documents [data-embedded-host][hidden] {display:none!important;}
+.vehicle-documents [data-embedded-host] > .workspace { margin:0!important; width:100%!important; max-width:100%!important; box-sizing:border-box; }
+.vehicle-documents [data-embedded-host] .notarial-hero { display:none; }
+.vehicle-documents [data-embedded-host] [data-notarial-variant=single],.vehicle-documents [data-embedded-host] [data-notarial-variant=double] { display:none; }
+.vehicle-documents [data-embedded-host] .notarial-template-picker > div {grid-template-columns:repeat(2,minmax(0,1fr));}
+
+@media print {
+ .checklist-print-sheet .checklist-print-fields { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 12px; }
+ .checklist-print-sheet .checklist-print-fields > div { display:block; padding:3px 0; }
+ .checklist-print-sheet .checklist-print-fields dt { font-size:8pt; line-height:1.15; margin-bottom:3px; }
+ .checklist-print-sheet .checklist-print-fields dd { font-size:9pt; line-height:1.2; }
+ .checklist-print-sheet .checklist-print-table td { font-size:15pt; padding:3px 6px; }
+}
+
+@media print {
+ .checklist-print-sheet .checklist-print-meta { margin:7px 0; line-height:1.2; }
+ .checklist-print-sheet h2 { margin:7px 0 4px; padding:3px; line-height:1.15; }
+}
+
+@media print {
+ #optimalPages .checklist-print-table td { font-size:13pt!important; line-height:1!important; }
+ .checklist-print-executive > div { width:100%; }
+ .checklist-print-executive > div > span { display:block; margin-top:6px; }
+}
+
+.vdoc-amortization-sheet { height:auto!important; min-height:11in; overflow:visible!important; }
+.vdoc-amortization-table { width:100%; border-collapse:collapse; font-size:9pt; margin:14px 0; font-variant-numeric:tabular-nums; }
+.vdoc-amortization-table th { padding:8px 6px; background:#086fb5; color:white; text-align:right; }
+.vdoc-amortization-table td { padding:6px; border-bottom:1px solid #d9e5ef; text-align:right; white-space:nowrap; }
+.vdoc-amortization-table th:first-child,.vdoc-amortization-table td:first-child { text-align:center; }
+.vdoc-amortization-table tbody tr:nth-child(even) { background:#f2f7fb; }
+@media screen {
+ .vdoc-screen-preview.is-amortization { max-height:80dvh; overflow:auto; }
+ .vdoc-credit-panel { border-top:3px solid #0879be; }
+}
+
+.vdoc-amortization-sheet .vdoc-details { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 12px; margin-bottom:10px; }
+.vdoc-amortization-sheet .vdoc-details > div { display:block; padding:3px 0; }
+.vdoc-amortization-sheet .vdoc-details dt { margin-bottom:2px; }
+.vdoc-amortization-table th,.vdoc-amortization-table td { padding:4px 5px!important; line-height:1.2!important; }
+.vdoc-amortization-sheet .vdoc-branded-heading h1 { font-size:20pt; }
+
+.vdoc-amortization-sheet .vdoc-details { gap:3px 10px; margin-bottom:6px; }
+.vdoc-amortization-sheet p { margin-bottom:6px; }
+.vdoc-amortization-table { margin:6px 0; }
+
+@media screen {
+ .vdoc-document-actions { margin-top:18px; padding-top:16px; border-top:1px solid #dfebf3; }
+ .vdoc-document-actions h4 { margin:0 0 8px; color:#245675; font-size:.95rem; }
+ .vdoc-workspace-layout.is-embedded .vdoc-review { position:static; }
+ .vdoc-embedded-context p { line-height:1.5; overflow-wrap:anywhere; }
+}

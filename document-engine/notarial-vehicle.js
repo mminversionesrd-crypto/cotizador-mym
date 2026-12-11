@@ -3,8 +3,8 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.FinanNotarialVehicle = api;
 })(typeof globalThis === 'object' ? globalThis : this, () => {
-  const fields = ['vehicleBrand', 'vehicleModel', 'vehicleYear', 'vehicleColor', 'vehicleRegistration', 'vehiclePlate', 'vehicleChassis'];
-  const labels = { vehicleBrand:'marca', vehicleModel:'modelo', vehicleYear:'año de fabricación', vehicleColor:'color', vehicleRegistration:'registro o estado del registro', vehiclePlate:'placa o estado de la placa', vehicleChassis:'chasis' };
+  const fields = ['vehicleBrand', 'vehicleModel', 'vehicleYear', 'vehicleColor', 'vehiclePlate', 'vehicleChassis'];
+  const labels = { vehicleBrand:'marca', vehicleModel:'modelo', vehicleYear:'año de fabricación', vehicleColor:'color', vehiclePlate:'placa o estado de la placa', vehicleChassis:'chasis' };
   const isVehicleVariant = (variant) => ['vehicle-single', 'vehicle-double'].includes(variant);
   const hasCodebtor = (variant) => ['double', 'vehicle-double'].includes(variant);
   const escape = (value) => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
@@ -20,7 +20,7 @@
   }
   function compose({vehicle, role, plural = false}) {
     const ordinal = {interest:'CUARTO',acceleration:'QUINTO',assets:'SEXTO',public:'SÉPTIMO',domicile:'NOVENO'};
-    const guarantee = `Que, para seguridad y garantía de los valores que <strong>${escape(role)}</strong> ${plural ? 'adeudan' : 'adeuda'} a <strong>EL ACREEDOR</strong>, queda consignada en garantía la motocicleta marca <strong>${upper(vehicle.vehicleBrand)}</strong>, modelo <strong>${upper(vehicle.vehicleModel)}</strong>, año de fabricación <strong>${upper(vehicle.vehicleYear)}</strong>, color <strong>${upper(vehicle.vehicleColor)}</strong>, número de registro <strong>${upper(vehicle.vehicleRegistration)}</strong>, placa No. <strong>${upper(vehicle.vehiclePlate)}</strong>, chasis <strong>${upper(vehicle.vehicleChassis)}</strong>;`;
+    const guarantee = `Que, para seguridad y garantía de los valores que <strong>${escape(role)}</strong> ${plural ? 'adeudan' : 'adeuda'} a <strong>EL ACREEDOR</strong>, queda consignada en garantía la motocicleta marca <strong>${upper(vehicle.vehicleBrand)}</strong>, modelo <strong>${upper(vehicle.vehicleModel)}</strong>, año de fabricación <strong>${upper(vehicle.vehicleYear)}</strong>, color <strong>${upper(vehicle.vehicleColor)}</strong>, placa No. <strong>${upper(vehicle.vehiclePlate)}</strong>, chasis <strong>${upper(vehicle.vehicleChassis)}</strong>;`;
     const execution = 'Queda establecido que, en caso de incumplimiento de la obligación garantizada o de la violación de cualquiera de las disposiciones establecidas en este acto notarial, <strong>LAS PARTES</strong> consienten que el proceso a ejecutar será por vía extrajudicial, conforme a los artículos 83 y siguientes de la <strong>Ley No. 45-20 sobre Garantías Mobiliarias</strong>;';
     return {ordinal,guarantee,execution};
   }

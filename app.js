@@ -1329,7 +1329,7 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
     { id: "motorcycle-delivery", menu: "formal", icon: "fa-motorcycle", menuTitle: "Entrega de motocicleta", title: "Acta de entrega de motocicleta", subtitle: "Constancia de entrega física de la unidad", prefix: "ENTM", groups: [["Control de entrega", commonControl], ["Cliente", commonClient], ["Motocicleta", [f("brand", "Marca", { required: true }), f("model", "Modelo", { required: true }), f("year", "Año", { type: "number" }), f("color", "Color"), f("chassis", "No. chasis", { required: true }), f("engine", "No. motor"), f("plate", "No. placa"), f("registration", "No. matrícula"), f("odometer", "Kilometraje", { type: "number" })]]], checks: ["Llave principal", "Llave de repuesto", "Casco", "Manual", "Matrícula", "Placa", "Seguro", "Otros accesorios"], declaration: "El cliente recibe la motocicleta y los accesorios señalados en el estado indicado, luego de verificar sus datos principales.", signatures: ["Recibido por el cliente", "Entregado por la empresa"] },
     { id: "dossier", menu: "field", icon: "fa-folder-open", menuTitle: "Checklist de expediente", title: "Checklist de expediente de crédito", subtitle: "Control interno de documentos y pendientes", prefix: "EXP", groups: [["Control de revisión", commonControl], ["Cliente y crédito", [...commonClient, f("loanType", "Tipo de crédito", { options: ["Préstamo personal", "Préstamo comercial", "Préstamo con garantía", "Préstamo hipotecario", "Financiamiento de smartphone", "Financiamiento de electrodomésticos"], required: true })]]], checks: ["Cédula del deudor", "Foto del deudor", "Buró del deudor", "Referencias del deudor", "Evaluación de campo del deudor", "Cédula del codeudor (si aplica)", "Foto del codeudor (si aplica)", "Buró del codeudor (si aplica)", "Referencias del codeudor (si aplica)", "Evaluación de campo del codeudor (si aplica)", "Cotización", "Contrato", "Pagaré", "Autorización de cobro", "Garantía", "Matrícula", "Seguro", "Recibo de inicial", "Aprobación"], manual: "Documentos pendientes, responsable y fecha límite:", signatures: ["Revisado por", "Recibido para expediente"] },
     { id: "promissory", menu: "formal", icon: "fa-file-contract", menuTitle: "Pagaré simple", title: "Pagaré simple a la orden", subtitle: "Compromiso formal de pago", prefix: "PAG", calculator: true, codebtor: true, guarantee: true, defaults: { beneficiary: "M&M Inversiones / VegaMotors", placeOfPayment: "República Dominicana" }, groups: [["Control", commonControl], ["Deudor", [f("debtorName", "Nombre completo", { required: true, wide: true }), f("debtorId", "Cédula", { required: true }), f("debtorPhone", "Teléfono"), f("loanNumber", "No. de préstamo provisional", { readonly: true, wide: true }), f("debtorAddress", "Dirección residencial completa", { required: true, wide: true }), f("debtorWork", "Lugar de trabajo / actividad", { wide: true }), f("debtorIncome", "Ingresos mensuales", { money: true })]], ["Obligación", [f("beneficiary", "Beneficiario", { readonly: true, wide: true }), f("principal", "Monto prestado", { money: true, required: true }), f("rate", "Tasa mensual (%)", { type: "number", step: "0.01", required: true }), f("term", "Plazo (meses)", { type: "number", required: true }), f("startDate", "Fecha de inicio", { type: "date", required: true }), f("dueDate", "Fecha de vencimiento", { type: "date", required: true }), f("placeOfPayment", "Lugar de pago", { required: true }), f("valueReceived", "Valor recibido / causa", { options: ["Préstamo personal entregado en efectivo", "Préstamo comercial / capital de trabajo", "Financiamiento de motocicleta", "Saldo financiado de motocicleta", "Financiamiento de smartphone", "Financiamiento de electrodomésticos", "Préstamo con garantía de vehículo", "Préstamo hipotecario", "Otro"], required: true, wide: true }), f("hasGuarantee", "Requiere garantía", { checkbox: true }), f("security", "Describe la garantía", { wide: true })]]], codebtorFields: [f("coDebtorName", "Nombre completo del codeudor", { required: true, wide: true }), f("coDebtorId", "Cédula del codeudor", { required: true }), f("coDebtorPhone", "Teléfono del codeudor"), f("coDebtorAddress", "Dirección residencial completa", { required: true, wide: true }), f("coDebtorWork", "Lugar de trabajo / actividad", { wide: true }), f("coDebtorIncome", "Ingresos mensuales", { money: true })], declaration: "El Deudor promete pagar incondicionalmente a la orden del Beneficiario la suma indicada, en la fecha y lugar de pago pactados. Si interviene un Codeudor, este asume las obligaciones que acepte mediante su firma. Las partes declaran haber leído, comprendido y aceptado voluntariamente el contenido del documento.", legalNote: "Modelo operativo orientado a los requisitos del pagaré a la orden y de las convenciones en República Dominicana. Debe ser revisado y aprobado por un abogado dominicano antes de su uso definitivo.", signatures: ["Deudor", "Codeudor (si aplica)", "Testigo / representante"] },
-    { id: "authorization", menu: "formal", icon: "fa-phone-volume", menuTitle: "Autorización de cobro", title: "Autorización de cobro y contacto", subtitle: "Consentimiento de contacto y gestión", prefix: "AUT", groups: [["Control", commonControl], ["Titular", commonClient], ["Codeudor", [f("coDebtor", "Nombre del codeudor"), f("coDebtorId", "Cédula del codeudor"), f("coDebtorPhone", "Teléfono del codeudor")]]], checks: ["Llamadas", "Mensajes", "Correo electrónico", "Contacto a referencias", "Visita domiciliaria", "Gestión de cobro"], declaration: "Autorizo a M&M Inversiones / VegaMotors a utilizar los medios marcados para fines de verificación, comunicación y gestión de la obligación.", signatures: ["Titular / deudor", "Codeudor (si aplica)", "Recibido por la empresa"] },
+    { id: "authorization", menu: "formal", icon: "fa-phone-volume", menuTitle: "Autorización de cobro", title: "Autorización de cobro y contacto", subtitle: "Consentimiento de contacto y gestión", prefix: "AUT", groups: [["Control", [...commonControl, f("entityName", "Entidad responsable (si eliges Otra)")]], ["Titular", [...commonClient.map(field => ["address","loanNumber"].includes(field.n) ? {...field,required:true} : field), f("email", "Correo electrónico", {type:"email"})]], ["Codeudor (opcional)", [f("coDebtor", "Nombre del codeudor"), f("coDebtorId", "Cédula del codeudor"), f("coDebtorPhone", "Teléfono del codeudor")]]], checks: ["Llamadas", "Mensajes", "Correo electrónico", "Contacto a referencias", "Visita domiciliaria", "Gestión de cobro"], declaration: "Autorizo a M&M Inversiones / VegaMotors a utilizar los medios marcados para fines de verificación, comunicación y gestión de la obligación.", signatures: ["Titular / deudor", "Codeudor (si aplica)", "Recibido por la empresa"] },
     { id: "disbursement", menu: "formal", icon: "fa-circle-check", menuTitle: "Orden de desembolso", title: "Orden de desembolso o autorización de entrega", subtitle: "Control interno previo a la entrega", prefix: "DES", groups: [["Control", commonControl], ["Cliente y operación", [...commonClient, f("product", "Producto o unidad", { wide: true }), f("amount", "Monto autorizado", { money: true, required: true }), f("initial", "Inicial confirmada", { money: true }), f("payment", "Cuota", { money: true }), f("term", "Plazo (meses)", { type: "number" }), f("rate", "Tasa mensual (%)", { type: "number", step: "0.01" })]], ["Aprobación", [f("commercial", "Responsable comercial"), f("reviewer", "Revisor"), f("approver", "Aprobador")]]], checks: ["Expediente completo", "Pagaré firmado", "Inicial confirmada", "Garantía validada", "Autorización de entrega"], decision: ["Aprobado", "Aprobado con condiciones", "Pendiente"], declaration: "La entrega solamente podrá realizarse cuando se hayan validado las condiciones y controles marcados.", signatures: ["Responsable comercial", "Revisión", "Aprobación"] },
     { id: "balance", menu: "control", icon: "fa-file-invoice-dollar", menuTitle: "Carta de saldo", title: "Carta de saldo / estado de cuenta", subtitle: "Resumen informativo de obligación", prefix: "SAL", groups: [["Control", commonControl], ["Cliente", commonClient], ["Estado de cuenta", [f("originalAmount", "Monto original", { money: true }), f("payments", "Pagos realizados", { money: true }), f("balance", "Saldo pendiente", { money: true, required: true }), f("arrears", "Cuotas vencidas", { type: "number" }), f("lateFee", "Mora", { money: true }), f("lastPayment", "Último pago", { money: true }), f("lastPaymentDate", "Fecha del último pago", { type: "date" }), f("regularization", "Monto para regularizar", { money: true })]]], declaration: "Este documento presenta un resumen informativo a la fecha de corte indicada y está sujeto a validación administrativa.", signatures: ["Emitido por", "Recibido por el cliente"] },
     { id: "cash-close", menu: "control", icon: "fa-cash-register", menuTitle: "Arqueo y cierre diario", title: "Arqueo y cierre diario", subtitle: "Control interno de ingresos y diferencias", prefix: "CAJ", groups: [["Control de caja", [f("date", "Fecha", { type: "date", required: true }), f("branch", "Sucursal", { options: ["VegaMotors", "M&M Inversiones", "Otra"], required: true }), f("staff", "Responsable de caja", { required: true }), f("reference", "Referencia", { readonly: true })]], ["Resumen del día", [f("receipts", "Recibos emitidos", { type: "number" }), f("cash", "Efectivo recibido", { money: true }), f("transfer", "Transferencias", { money: true }), f("deposits", "Depósitos", { money: true }), f("otherIncome", "Otros ingresos", { money: true }), f("voids", "Anulaciones", { money: true }), f("expenses", "Gastos autorizados", { money: true }), f("expected", "Total esperado", { money: true }), f("counted", "Total contado", { money: true }), f("difference", "Diferencia", { money: true })]], ["Detalle manual", [f("details", "Detalle de recibos, depósitos, anulaciones u observaciones", { textarea: true, wide: true })]]], manual: "Observaciones de cierre y acciones requeridas:", signatures: ["Responsable de caja", "Revisado por"] },
@@ -1340,7 +1340,8 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
     if (field.checkbox) return `<label class="document-inline-check${wide}"><input name="${field.n}" type="checkbox"><span>${escape(field.l)}</span></label>`;
     if (field.textarea) return `<label class="${wide}">${escape(field.l)}<textarea name="${field.n}" placeholder="${escape(field.placeholder || "Escribe los detalles necesarios")}"></textarea></label>`;
     if (field.options) return `<label class="${wide}">${escape(field.l)}<select name="${field.n}"${required}><option value="">Selecciona</option>${field.options.map((item) => `<option>${escape(item)}</option>`).join("")}</select></label>`;
-    const input = `<input name="${field.n}" type="${field.type || "text"}"${field.step ? ` step="${field.step}"` : ""}${field.readonly ? " readonly" : ""}${required} placeholder="${escape(field.placeholder || (field.type === "date" ? "" : "Completar"))}">`;
+    const moneyRule = field.money ? ' inputmode="decimal" pattern="(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:[.][0-9]{1,2})?" title="Usa un monto no negativo, por ejemplo 1,000.00"' : '';
+    const input = `<input name="${field.n}" type="${field.type || "text"}"${field.type === "number" ? ' min="0"' : ''}${moneyRule}${field.step ? ` step="${field.step}"` : ""}${field.readonly ? " readonly" : ""}${required} placeholder="${escape(field.placeholder || (field.type === "date" ? "" : "Completar"))}">`;
     return `<label class="${wide}">${escape(field.l)}${field.money ? `<span class="currency-input"><b>RD$</b>${input}</span>` : input}</label>`;
   }
   function addDocument(cfg) {
@@ -1348,7 +1349,7 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
     const workspace = document.createElement("section"); workspace.className = "workspace document-workspace"; workspace.id = `documentWorkspace-${cfg.id}`; workspace.dataset.workspaceTitle = cfg.menuTitle; workspace.hidden = true;
     const codebtorHtml = cfg.codebtor ? `<section class="document-section document-codebtor" data-codebtor-section hidden><div class="document-section-heading"><span>03</span><div><p>Obligado solidario</p><h3>Codeudor</h3></div></div><div class="application-fields four-columns">${cfg.codebtorFields.map((field) => control("Codeudor", field)).join("")}</div></section>` : "";
     const groupHtml = cfg.groups.map(([title, fields], index) => `${cfg.codebtor && index === 2 ? codebtorHtml : ""}<section class="document-section"><div class="document-section-heading"><span>${String(index + 1 + (cfg.codebtor && index === 2 ? 1 : 0)).padStart(2, "0")}</span><div><p>${index === 0 ? "Datos principales" : "Información del documento"}</p><h3>${escape(title)}</h3></div>${cfg.codebtor && title === "Deudor" ? '<label class="document-codebtor-toggle"><input name="requiresCodebtor" type="checkbox"><span>Requiere codeudor</span></label>' : ""}</div><div class="application-fields four-columns">${fields.map((field) => control(title, field)).join("")}</div>${cfg.calculator && index === cfg.groups.length - 1 ? '<aside class="document-interest-card" data-interest-card><b>Interés simple estimado</b><dl><div><dt>Interés</dt><dd>RD$ 0.00</dd></div><div><dt>Total a pagar</dt><dd>RD$ 0.00</dd></div><div><dt>Cuota estimada</dt><dd>RD$ 0.00</dd></div></dl><small>Capital × tasa mensual × plazo. Resultado orientativo para el pagaré.</small></aside>' : ""}</section>`).join("");
-    const checks = cfg.checks ? `<section class="document-section"><div class="document-section-heading"><span>${String(cfg.groups.length + 1).padStart(2, "0")}</span><div><p>Verificación</p><h3>Checklist</h3></div></div><div class="document-checks">${cfg.checks.map((item, index) => `<label><input type="checkbox" name="check_${index}"><span>${escape(item)}</span></label>`).join("")}</div></section>` : "";
+    const checks = cfg.checks ? `<section class="document-section"><div class="document-section-heading"><span>${String(cfg.groups.length + 1).padStart(2, "0")}</span><div><p>${cfg.id === "authorization" ? "Consentimiento expreso" : "Verificación"}</p><h3>${cfg.id === "authorization" ? "Medios y gestiones autorizados" : "Checklist"}</h3></div></div><div class="document-checks">${cfg.checks.map((item, index) => `<label><input type="checkbox" name="check_${index}"><span>${escape(item)}</span></label>`).join("")}</div></section>` : "";
     const decision = cfg.decision ? `<section class="document-section document-decision"><div class="document-section-heading"><span>${String(cfg.groups.length + (cfg.checks ? 2 : 1)).padStart(2, "0")}</span><div><p>Decisión manual</p><h3>Completar en la hoja impresa</h3></div></div><p><i class="fa-solid fa-clipboard-check"></i> La decisión final se marca manualmente al momento de revisar o firmar el documento.</p></section>` : "";
     workspace.innerHTML = `<header class="document-hero"><div class="document-brand"><img src="LOGO%20M%26M.png" alt="M&M Inversiones"><span></span><img src="LOGO%20VEGAMOTORS.png" alt="VegaMotors"></div><div><p>Documento operativo</p><h2>${escape(cfg.title)}</h2><span>${escape(cfg.subtitle)}</span></div><div class="document-state"><i class="fa-solid ${cfg.icon}"></i><span>Modo temporal<br><b>Listo para imprimir</b></span></div></header><form class="document-form" novalidate autocomplete="off">${groupHtml}${checks}${decision}<section class="document-actions"><div><i class="fa-solid fa-file-shield"></i><span><b>Registro temporal</b><small>Descarga la ficha individual si necesitas continuar el llenado después.</small></span></div><p class="application-status" aria-live="polite">Completa los datos principales para preparar el documento.</p><aside><input type="file" accept="application/json" hidden><button class="quiet-btn" type="button" data-load><i class="fa-solid fa-upload"></i> Cargar ficha</button><button class="quiet-btn" type="button" data-save><i class="fa-solid fa-download"></i> Descargar ficha</button><button class="quiet-btn" type="button" data-clear><i class="fa-solid fa-eraser"></i> Limpiar</button><button class="primary-btn" type="button" data-print><i class="fa-solid fa-print"></i> Imprimir</button></aside></section></form>`;
     shell.append(workspace);
@@ -1386,6 +1387,11 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
       const checklist = (className = "document-print-checks") => cfg.checks ? `<section class="${className}"><h2>Verificación</h2><div>${checkValues().map(({ item, checked }) => `<span>${checked ? "☒" : "☐"} ${escape(item)}</span>`).join("")}</div></section>` : "";
       const manual = (label) => `<section class="document-print-manual"><h2>${escape(label)}</h2><i></i><i></i><i></i></section>`;
       const generic = () => { const printGroups = [...cfg.groups]; if (cfg.codebtor && codebtorToggle.checked) printGroups.splice(2, 0, ["Codeudor", cfg.codebtorFields]); const details = printGroups.map(([title, fields], groupIndex) => `<section><h2>${String(groupIndex + 1).padStart(2, "0")} · ${escape(title)}</h2>${info(fields.filter((field) => !field.checkbox && !(cfg.guarantee && field.n === "security")).map((field) => [field.l, field.money ? cash(field.n) : text(field.n)]))}</section>`).join(""); return `${header()}${details}${checklist()}<section class="document-print-declaration"><b>Constancia</b><p>${escape(cfg.declaration || "Documento preparado para revisión y firma.")}</p></section>${signatures()}`; };
+      if (cfg.id === "authorization") {
+        report.querySelector("article").className = "document-print-sheet document-print-sheet--authorization";
+        report.querySelector("article").innerHTML = ContactAuthorization.render(data,checkValues());
+        return;
+      }
       let body = "";
       if (cfg.id === "promissory") {
         const principal = cash("principal"); const security = guaranteeToggle.checked ? text("security") : "No aplica";
@@ -1409,7 +1415,7 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
     }
     function download() { const payload = { module: cfg.id, version: 1, exportedAt: new Date().toISOString(), fields: values(), checks: checkValues().map(({ checked }) => checked) }; const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }); const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `${ref()}-${cfg.id}.json`; link.click(); URL.revokeObjectURL(link.href); }
     function load(file) { if (!file) return; const reader = new FileReader(); reader.onload = () => { try { const payload = JSON.parse(String(reader.result || "{}")); if (payload.module && payload.module !== cfg.id) throw new Error("wrong-module"); setDefaults(); Object.entries(payload.fields || {}).forEach(([name, value]) => { if (form.elements[name]) form.elements[name].value = value; }); (payload.checks || []).forEach((checked, index) => { if (form.elements[`check_${index}`]) form.elements[`check_${index}`].checked = Boolean(checked); }); syncCodebtor(); syncGuarantee(); updateInterest(); status.className = "application-status is-success"; status.textContent = "Ficha cargada. Revisa los datos antes de imprimir."; } catch { status.className = "application-status is-error"; status.textContent = "El archivo no corresponde a este documento o no se puede leer."; } }; reader.readAsText(file); }
-    form.querySelectorAll(".currency-input input").forEach((input) => { input.inputMode = "decimal"; input.addEventListener("focus", () => { const raw = number(input.value); if (input.value.trim()) input.value = String(raw); }); input.addEventListener("blur", () => { if (input.value.trim()) input.value = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(number(input.value)); }); });
+    form.querySelectorAll(".currency-input input").forEach((input) => { input.inputMode = "decimal"; input.addEventListener("focus", () => { const raw = number(input.value); if (input.value.trim() && input.validity.valid) input.value = String(raw); }); input.addEventListener("blur", () => { if (input.value.trim() && input.validity.valid) input.value = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(number(input.value)); }); });
     codebtorToggle?.addEventListener("change", syncCodebtor); guaranteeToggle?.addEventListener("change", syncGuarantee);
     form.querySelector("[data-print]").addEventListener("click", () => {
       const missing = [...required, ...(cfg.codebtor && codebtorToggle.checked ? cfg.codebtorFields.filter((field) => field.required) : []), ...(cfg.guarantee && guaranteeToggle.checked ? [{ n: "security", l: "descripción de la garantía" }] : [])].filter((field) => !String(form.elements[field.n]?.value || "").trim());
@@ -1418,6 +1424,16 @@ document.addEventListener("keydown", (event) => { if (event.key === "Escape" && 
         status.textContent = `Antes de imprimir completa: ${missing.map((field) => field.l.toLowerCase()).join(", ")}.`;
         form.elements[missing[0].n]?.focus();
         return;
+      }
+      const invalid = [...form.elements].find(field => field.willValidate && !field.closest('[hidden]') && !field.validity.valid);
+      if (invalid) {
+        status.className = "application-status is-error";
+        status.textContent = "Revisa el formato de los datos: los montos deben ser válidos y no negativos.";
+        invalid.reportValidity(); invalid.focus(); return;
+      }
+      if (cfg.id === "authorization") {
+        const problem = ContactAuthorization.validate(values(),checkValues());
+        if (problem) {status.className="application-status is-error";status.textContent=problem.message;form.elements[problem.field]?.focus();return;}
       }
       renderPrint();
       document.querySelectorAll(".document-print-report").forEach((item) => item.classList.remove("is-current"));
@@ -1456,6 +1472,7 @@ const headerApplicationButton = document.querySelector("#applicationEntryBtn");
 const workspaceHomeButton = document.querySelector("#workspaceHomeBtn");
 
 function selectWorkspace(target) {
+  window.VehicleDocuments?.releaseEmbedded();
   const application = target === "application";
   const delivery = target === "delivery";
   const evaluation = target === "evaluation";
@@ -1932,33 +1949,6 @@ window.selectCotizadorWorkspace = selectWorkspace;
     return value;
   }
 
-  function wordFieldTable(fields) {
-    const cells = fields.map(([label, name, format]) => `<td><span>${escapeHtml(label)}</span><strong>${escapeHtml(wordDisplay(name, format))}</strong></td>`);
-    const rows = [];
-    for (let index = 0; index < cells.length; index += 2) rows.push(`<tr>${cells[index]}${cells[index + 1] || "<td></td>"}</tr>`);
-    return `<table class="data-table"><tbody>${rows.join("")}</tbody></table>`;
-  }
-
-  function wordReferenceTable(columns, rows) {
-    return `<table class="reference-table"><thead><tr>${columns.map((column) => `<th>${escapeHtml(column)}</th>`).join("")}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((name) => `<td>${escapeHtml(fieldValue(name))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-  }
-
-  async function imageDataUrl(path) {
-    try {
-      const response = await fetch(path);
-      if (!response.ok) return "";
-      const blob = await response.blob();
-      return await new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => resolve("");
-        reader.readAsDataURL(blob);
-      });
-    } catch {
-      return "";
-    }
-  }
-
   async function exportApplicationWord() {
     if (!form.checkValidity()) {
       form.reportValidity();
@@ -1966,36 +1956,8 @@ window.selectCotizadorWorkspace = selectWorkspace;
       status.textContent = "Completa los campos requeridos antes de exportar la solicitud.";
       return;
     }
-    renderApplicationPrint();
-    const fullName = `${fieldValue("firstNames", "")} ${fieldValue("lastNames", "")}`.trim() || "Solicitante";
-    const typeLabel = currentTypeLabel();
-    const [mmLogo, vegaLogo] = await Promise.all([imageDataUrl("LOGO%20M%26M.png"), imageDataUrl("LOGO%20VEGAMOTORS.png")]);
-    const logo = (source, fallback, className) => source ? `<img class="${className}" src="${source}" alt="${fallback}">` : `<b class="logo-fallback">${fallback}</b>`;
-    const personal = [["Nombres", "firstNames"], ["Apellidos", "lastNames"], ["Cédula / pasaporte", "identityNumber"], ["Fecha de nacimiento", "birthDate"], ["Nacionalidad", "nationality"], ["Estado civil", "maritalStatus"], ["Teléfono", "phone"], ["Correo", "email"], ["Calle", "street"], ["No. de casa / apartamento", "houseNumber"], ["Sector", "sector"], ["Ciudad o municipio", "city"], ["Provincia", "province"], ["Referencia de ubicación 1", "residenceReference1"], ["Referencia de ubicación 2", "residenceReference2"], ["Tiempo en residencia", "residenceTime", "duration"], ["Tipo de vivienda", "housingType"], ["Dependientes", "dependents"]];
-    const employment = [["Situación laboral", "employmentStatus"], ["Empresa o negocio", "employer"], ["Cargo u ocupación", "jobTitle"], ["Tiempo laborando", "employmentTime", "duration"], ["Dirección laboral", "workAddress"], ["Referencia del negocio", "businessNearby"], ["Teléfono laboral", "workPhone"], ["Supervisor / contacto", "supervisor"]];
-    const finances = [["Ingreso salarial", "monthlyIncome", "money"], ["Otros ingresos", "additionalIncome", "money"], ["Origen de otros ingresos", "additionalIncomeSource"], ["Vivienda / alquiler", "housingExpense", "money"], ["Préstamos actuales", "loanExpense", "money"], ["Servicios básicos", "utilitiesExpense", "money"], ["Alimentación", "foodExpense", "money"], ["Otros gastos", "otherExpense", "money"]];
-    const wordHtml = `<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Solicitud de crédito</title><style>@page{size:Letter portrait;margin:.45in}.page{page-break-after:auto}body{font-family:Arial,sans-serif;color:#153554;font-size:9.5pt;line-height:1.25}.header{border-bottom:4px solid #1468c5;padding-bottom:11px}.brand{float:left}.brand img{max-height:48px;max-width:145px;margin-right:14px;vertical-align:middle}.logo-fallback{font-size:17pt;color:#0b4d99;margin-right:14px}.heading{text-align:right}.heading p{margin:0;color:#557a9b;font-size:7.5pt;text-transform:uppercase}.heading h1{margin:3px 0;color:#0a2647;font-size:17pt}.clear{clear:both}.banner{margin:12px 0 8px;padding:8px 10px;border-left:6px solid #1468c5;background:#edf6ff;color:#174f87}.banner b{font-size:10pt}.section{margin-top:10px;padding-bottom:8px;border-bottom:2px solid #c3ddef;page-break-inside:avoid}.section h2{margin:0 0 6px;color:#0b4d99;font-size:9pt;text-transform:uppercase}.data-table,.reference-table{width:100%;border-collapse:collapse}.data-table td{width:50%;padding:4px 8px;border:1px solid #d5e4ef;vertical-align:top}.data-table span{display:block;color:#63809b;font-size:7pt;font-weight:bold;text-transform:uppercase}.data-table strong{display:block;margin-top:2px;color:#1b3853;font-size:9pt}.summary{float:right;width:190px;margin:0 0 6px 10px;padding:9px 11px;border:1px solid #b8dbca;background:#eefaf2}.summary span{display:block;color:#397550;font-size:7.5pt;font-weight:bold;text-transform:uppercase}.summary strong{display:block;margin:3px 0;color:#166b3f;font-size:14pt}.reference-table th{padding:5px 7px;background:#eaf4fd;color:#315f87;font-size:7.5pt;text-align:left}.reference-table td{padding:5px 7px;border:1px solid #d5e4ef}.declaration{margin-top:13px;padding:10px;border:1px solid #c9ddec;background:#f8fbfe;font-size:8.5pt}.signatures{width:100%;margin-top:36px;border-collapse:separate;border-spacing:18px 0}.signatures td{width:33%;padding-top:7px;border-top:1px solid #3d6b95;text-align:center;font-size:8pt}.footer{margin-top:14px;padding-top:7px;border-top:2px solid #b9d7ed;color:#6f879e;font-size:7pt;text-align:center}</style></head><body><div class="page"><div class="header"><div class="brand">${logo(mmLogo, "M&M Inversiones", "mm-logo")}${logo(vegaLogo, "VegaMotors", "vega-logo")}</div><div class="heading"><p>Uso interno · Confidencial</p><h1>SOLICITUD DE CRÉDITO</h1><span>${new Intl.DateTimeFormat("es-DO", { dateStyle: "long" }).format(new Date())}</span></div><div class="clear"></div></div><div class="banner"><b>${escapeHtml(typeLabel)}</b> · Solicitud preparada para evaluación</div><div class="section"><h2>1. Datos personales</h2>${wordFieldTable(personal)}</div><div class="section"><h2>2. Información laboral</h2>${wordFieldTable(employment)}</div><div class="section"><h2>3. Ingresos y gastos mensuales</h2><div class="summary"><span>Disponible estimado</span><strong>${escapeHtml(availableIncome.textContent)}</strong>Resultado informativo sujeto a validación.</div>${wordFieldTable(finances)}<div class="clear"></div></div><div class="section"><h2>4. Detalles de la operación</h2>${wordFieldTable(specificPrintFields())}</div><div class="section"><h2>5. Referencias personales</h2>${wordReferenceTable(["Nombre", "Relación", "Teléfono"], [["personalReference1Name", "personalReference1Relation", "personalReference1Phone"], ["personalReference2Name", "personalReference2Relation", "personalReference2Phone"]])}</div><div class="section"><h2>6. Referencias comerciales</h2>${wordReferenceTable(["Empresa o comercio", "Contacto", "Teléfono"], [["commercialReference1Name", "commercialReference1Contact", "commercialReference1Phone"], ["commercialReference2Name", "commercialReference2Contact", "commercialReference2Phone"]])}</div><div class="section"><h2>7. Referencias familiares</h2>${wordReferenceTable(["Nombre", "Parentesco", "Teléfono"], [["familyReference1Name", "familyReference1Relation", "familyReference1Phone"], ["familyReference2Name", "familyReference2Relation", "familyReference2Phone"]])}</div><div class="declaration"><b>8. Declaración y autorización</b><br>Declaro que la información suministrada en esta solicitud es correcta y autorizo a M&M Inversiones / Vegamotors a verificarla para el proceso de evaluación de crédito.</div><table class="signatures"><tr><td>Firma del solicitante<br><b>${escapeHtml(fullName)}</b></td><td>Firma del cónyuge / codeudor<br><b>Nombre y cédula</b></td><td>Recibido por M&M / Vegamotors<br><b>Nombre y firma</b></td></tr></table><div class="footer">M&M Inversiones / Vegamotors · Solicitud de crédito · Documento confidencial</div></div></body></html>`;
-    const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword" });
-    const link = document.createElement("a");
-    const safeName = fullName.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "") || "solicitante";
-    const downloadUrl = URL.createObjectURL(blob);
-    link.href = downloadUrl;
-    link.download = `Solicitud-de-Credito-${safeName}.doc`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-    status.className = "application-status is-success";
-    status.textContent = "Solicitud exportada en formato compatible con Word.";
-  }
-
-  async function exportApplicationWord() {
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      status.className = "application-status is-error";
-      status.textContent = "Completa los campos requeridos antes de exportar la solicitud.";
-      return;
-    }
+    await window.ExportLibraries.load("word");
+    if (!form.checkValidity()) { form.reportValidity(); status.textContent = "Revisa los datos de la solicitud antes de exportar."; return; }
     if (!window.docx) {
       status.className = "application-status is-error";
       status.textContent = "No se pudo cargar el generador DOCX local.";
@@ -2066,122 +2028,11 @@ window.selectCotizadorWorkspace = selectWorkspace;
     status.textContent = "Solicitud DOCX generada y lista para descargar.";
   }
 
-  function xlsxEscape(value) {
-    return String(value ?? "")
-      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\"/g, "&quot;").replace(/'/g, "&apos;");
-  }
-
-  function xlsxColumn(index) {
-    let result = "";
-    let value = index + 1;
-    while (value > 0) {
-      const remainder = (value - 1) % 26;
-      result = String.fromCharCode(65 + remainder) + result;
-      value = Math.floor((value - 1) / 26);
-    }
-    return result;
-  }
-
   function xlsxDateSerial(value) {
     if (!value) return "";
     const date = new Date(`${value}T00:00:00Z`);
     if (Number.isNaN(date.getTime())) return value;
     return Math.floor((date.getTime() - Date.UTC(1899, 11, 30)) / 86400000);
-  }
-
-  function xlsxCrc32(bytes) {
-    let crc = -1;
-    for (const byte of bytes) {
-      crc ^= byte;
-      for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (crc & 1 ? 0xEDB88320 : 0);
-    }
-    return (crc ^ -1) >>> 0;
-  }
-
-  function xlsxZip(files) {
-    const encoder = new TextEncoder();
-    const prepared = files.map(({ name, content }) => {
-      const data = content instanceof Uint8Array ? content : encoder.encode(content);
-      return { nameBytes: encoder.encode(name), data, crc: xlsxCrc32(data) };
-    });
-    const localSize = prepared.reduce((total, file) => total + 30 + file.nameBytes.length + file.data.length, 0);
-    const directorySize = prepared.reduce((total, file) => total + 46 + file.nameBytes.length, 0);
-    const output = new Uint8Array(localSize + directorySize + 22);
-    const view = new DataView(output.buffer);
-    let offset = 0;
-    const offsets = [];
-    prepared.forEach((file) => {
-      offsets.push(offset);
-      view.setUint32(offset, 0x04034B50, true); offset += 4;
-      view.setUint16(offset, 20, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint32(offset, file.crc, true); offset += 4;
-      view.setUint32(offset, file.data.length, true); offset += 4;
-      view.setUint32(offset, file.data.length, true); offset += 4;
-      view.setUint16(offset, file.nameBytes.length, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      output.set(file.nameBytes, offset); offset += file.nameBytes.length;
-      output.set(file.data, offset); offset += file.data.length;
-    });
-    const directoryStart = offset;
-    prepared.forEach((file, index) => {
-      view.setUint32(offset, 0x02014B50, true); offset += 4;
-      view.setUint16(offset, 20, true); offset += 2;
-      view.setUint16(offset, 20, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint32(offset, file.crc, true); offset += 4;
-      view.setUint32(offset, file.data.length, true); offset += 4;
-      view.setUint32(offset, file.data.length, true); offset += 4;
-      view.setUint16(offset, file.nameBytes.length, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint16(offset, 0, true); offset += 2;
-      view.setUint32(offset, 0, true); offset += 4;
-      view.setUint32(offset, offsets[index], true); offset += 4;
-      output.set(file.nameBytes, offset); offset += file.nameBytes.length;
-    });
-    view.setUint32(offset, 0x06054B50, true); offset += 4;
-    view.setUint16(offset, 0, true); offset += 2;
-    view.setUint16(offset, 0, true); offset += 2;
-    view.setUint16(offset, prepared.length, true); offset += 2;
-    view.setUint16(offset, prepared.length, true); offset += 2;
-    view.setUint32(offset, directorySize, true); offset += 4;
-    view.setUint32(offset, directoryStart, true); offset += 4;
-    view.setUint16(offset, 0, true);
-    return output;
-  }
-
-  function xlsxCell(column, row, value, style = 0, formula = "") {
-    const reference = `${xlsxColumn(column)}${row}`;
-    if (formula) {
-      const cached = value === "" || value === undefined || value === null ? 0 : value;
-      return `<c r="${reference}" s="${style}"><f>${xlsxEscape(formula)}</f><v>${xlsxEscape(cached)}</v></c>`;
-    }
-    if (typeof value === "number" && Number.isFinite(value)) return `<c r="${reference}" s="${style}"><v>${value}</v></c>`;
-    return `<c r="${reference}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xlsxEscape(value)}</t></is></c>`;
-  }
-
-  function xlsxSheet({ headers = [], rows = [], widths = [], dataValidations = "", freeze = true, tabColor = "1468C5" }) {
-    const rowXml = [];
-    if (headers.length) rowXml.push(`<row r="1" ht="28" customHeight="1">${headers.map((header, index) => xlsxCell(index, 1, header, 1)).join("")}</row>`);
-    rows.forEach((row, rowIndex) => {
-      const cells = row.map((item, column) => {
-        const data = typeof item === "object" && item !== null ? item : { value: item };
-        return xlsxCell(column, rowIndex + 2, data.value ?? "", data.style ?? 0, data.formula || "");
-      }).join("");
-      rowXml.push(`<row r="${rowIndex + 2}">${cells}</row>`);
-    });
-    const lastColumn = xlsxColumn(Math.max(headers.length, ...rows.map((row) => row.length), 1) - 1);
-    const cols = widths.map((width, index) => `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`).join("");
-    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><tabColor rgb="FF${tabColor}"/></sheetPr><dimension ref="A1:${lastColumn}${Math.max(rows.length + 1, 2)}"/><sheetViews><sheetView workbookViewId="0"${freeze ? "><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/><selection pane=\"bottomLeft\"" : ""}/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${rowXml.join("")}</sheetData>${dataValidations}<autoFilter ref="A1:${lastColumn}${Math.max(rows.length + 1, 2)}"/><pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.2" footer="0.2"/></worksheet>`;
   }
 
   async function exportApplicationExcel() {
@@ -2224,7 +2075,8 @@ window.selectCotizadorWorkspace = selectWorkspace;
     const evaluationRows = hasApplicationData ? [[applicationRef, { formula: "Solicitudes!V2+Solicitudes!W2", style: 2 }, { formula: "Solicitudes!Y2+Solicitudes!Z2+Solicitudes!AA2+Solicitudes!AB2+Solicitudes!AC2", style: 2 }, { formula: "B2-C2", style: 2 }, { formula: "Solicitudes!AJ2", style: 2 }, { formula: "IFERROR(E2/B2,0)", style: 3 }, { formula: "Solicitudes!AE2", style: 2 }, { formula: "Solicitudes!AK2", style: 2 }, { formula: "IFERROR(G2/H2,0)", style: 3 }, { formula: "IF(OR(F2>0.4,I2>0.8),\"Revisar\",\"Dentro de parametros\")" }]] : [];
     const catalogRows = [["Estados", "Tipos de credito", "Sucursales"], ["En evaluacion", "Prestamo personal", "Principal"], ["Pendiente documentacion", "Prestamo comercial", "Santiago"], ["Aprobada", "Garantia vehiculo", "Santo Domingo"], ["Rechazada", "Garantia hipotecaria", "La Vega"], ["Desembolsada", "Financiamiento smartphone", "Vegamotors"], ["", "Financiamiento motocicleta", ""]];
     const panelRows = [["Panel de solicitudes", "Valor"], ["Solicitudes en evaluacion", { formula: "COUNTIF(Solicitudes!C2:C5000,\"En evaluacion\")" }], ["Pendientes de documentacion", { formula: "COUNTIF(Solicitudes!C2:C5000,\"Pendiente documentacion\")" }], ["Solicitudes aprobadas", { formula: "COUNTIF(Solicitudes!C2:C5000,\"Aprobada\")" }], ["Solicitudes rechazadas", { formula: "COUNTIF(Solicitudes!C2:C5000,\"Rechazada\")" }], ["Monto solicitado", { formula: "SUM(Solicitudes!AD2:AD5000)", style: 2 }], ["Monto aprobado", { formula: "SUMIF(Solicitudes!C2:C5000,\"Aprobada\",Solicitudes!AE2:AE5000)", style: 2 }], ["Cuota promedio", { formula: "IFERROR(AVERAGE(Solicitudes!AJ2:AJ5000),0)", style: 2 }]];
-    const validations = `<dataValidations count="3"><dataValidation type="list" allowBlank="1" sqref="C2:C5000"><formula1>&apos;Catalogos&apos;!$A$2:$A$6</formula1></dataValidation><dataValidation type="list" allowBlank="1" sqref="D2:D5000"><formula1>&apos;Catalogos&apos;!$C$2:$C$6</formula1></dataValidation><dataValidation type="list" allowBlank="1" sqref="E2:E5000"><formula1>&apos;Catalogos&apos;!$B$2:$B$7</formula1></dataValidation></dataValidations>`;
+    await window.ExportLibraries.load("excel");
+    if (!form.checkValidity()) { form.reportValidity(); status.textContent = "Revisa los datos de la solicitud antes de exportar."; return; }
     if (!window.XLSX) {
       status.className = "application-status is-error";
       status.textContent = "No se pudo cargar el generador de Excel. Recarga la página e inténtalo nuevamente.";
@@ -2367,36 +2219,6 @@ window.selectCotizadorWorkspace = selectWorkspace;
     XLSX.writeFile(workbook, `Solicitud-de-Credito-${applicationRef}.xlsx`, { bookType: "xlsx", compression: true });
     status.className = "application-status is-success";
     status.textContent = "Solicitud exportada a Excel con sus datos, referencias, evaluación y panel.";
-    return;
-    const sheets = [
-      { name: "Solicitudes", xml: xlsxSheet({ headers, rows: hasApplicationData ? [requestRow] : [], widths: [18, 12, 20, 16, 24, 18, 18, 18, 14, 16, 28, 34, 22, 20, 24, 20, 18, ...Array(16).fill(16), 45, 28, 28, 28], dataValidations: validations }) },
-      { name: "Referencias", xml: xlsxSheet({ headers: referenceHeaders, rows: referenceRows, widths: [18, 20, 10, 30, 28, 18], tabColor: "397550" }) },
-      { name: "Evaluacion", xml: xlsxSheet({ headers: evaluationHeaders, rows: evaluationRows, widths: [18, 18, 18, 18, 18, 22, 18, 18, 26, 25], tabColor: "397550" }) },
-      { name: "Catalogos", xml: xlsxSheet({ headers: catalogRows[0], rows: catalogRows.slice(1), widths: [26, 32, 24], tabColor: "6B8EAD" }) },
-      { name: "Panel", xml: xlsxSheet({ headers: panelRows[0], rows: panelRows.slice(1), widths: [34, 22], tabColor: "1468C5" }) }
-    ];
-    const workbookSheets = sheets.map((sheet, index) => `<sheet name="${sheet.name}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("");
-    const relationshipSheets = sheets.map((sheet, index) => `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join("");
-    const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;RD$&quot;#,##0.00"/><numFmt numFmtId="165" formatCode="0.00%"/></numFmts><fonts count="2"><font><sz val="10"/><color rgb="FF153554"/><name val="Arial"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1468C5"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFC3DDEF"/></left><right style="thin"><color rgb="FFC3DDEF"/></right><top style="thin"><color rgb="FFC3DDEF"/></top><bottom style="thin"><color rgb="FFC3DDEF"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="1" applyBorder="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="1" applyNumberFormat="1" applyBorder="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>`;
-    const files = [
-      { name: "[Content_Types].xml", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((sheet, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>` },
-      { name: "_rels/.rels", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
-      { name: "xl/workbook.xml", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${workbookSheets}</sheets><calcPr calcId="0" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/></workbook>` },
-      { name: "xl/_rels/workbook.xml.rels", content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationshipSheets}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
-      { name: "xl/styles.xml", content: styles },
-      ...sheets.map((sheet, index) => ({ name: `xl/worksheets/sheet${index + 1}.xml`, content: sheet.xml }))
-    ];
-    const blob = new Blob([xlsxZip(files)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-    const link = document.createElement("a");
-    const downloadUrl = URL.createObjectURL(blob);
-    link.href = downloadUrl;
-    link.download = `Solicitud-de-Credito-${applicationRef}.xlsx`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-    status.className = "application-status is-success";
-    status.textContent = hasApplicationData ? "Libro XLSX descargado con la solicitud, referencias, evaluación, catálogos y panel." : "Plantilla XLSX descargada: completa la solicitud y vuelve a exportar para incluir sus datos.";
   }
 
   function clearLegacyClientData() {
@@ -2495,8 +2317,15 @@ window.selectCotizadorWorkspace = selectWorkspace;
     status.className = "application-status is-success";
     status.textContent = "Solicitud verificada y lista para calcular, imprimir o exportar. No se guardó ningún dato.";
   });
-  wordButton.addEventListener("click", exportApplicationWord);
-  excelButton?.addEventListener("click", exportApplicationExcel);
+  async function runExport(button, generate) {
+    if (button.disabled) return;
+    button.disabled = true;
+    try { await generate(); }
+    catch (error) { status.className = "application-status is-error"; status.textContent = error.message || "No se pudo exportar la solicitud."; }
+    finally { button.disabled = false; }
+  }
+  wordButton.addEventListener("click", () => runExport(wordButton, exportApplicationWord));
+  excelButton?.addEventListener("click", () => runExport(excelButton, exportApplicationExcel));
   printButton.addEventListener("click", printApplication);
   clearButton.addEventListener("click", () => {
     if (!window.confirm("¿Deseas limpiar todos los datos de esta solicitud?")) return;
@@ -3185,11 +3014,17 @@ window.selectCotizadorWorkspace = selectWorkspace;
       registration.checked && `Matrícula original (No. ${value("deliveryRegistrationNumber")})`
     ].filter(Boolean);
     document.querySelector("#deliveryPrintReference").textContent = `Ref. ${reference}`;
+    document.querySelector("#deliveryPrintDate").textContent = date;
+    renderPrintList("#deliveryPrintData", [["Cliente titular",value("deliveryClientName")],["Cédula del titular",value("deliveryClientId")],["Sucursal / lugar de entrega",deliveryLocation()],["Recibe",receivedBy.name],["Cédula del receptor",receivedBy.id],["Teléfono del receptor",receivedBy.phone],["Dirección del titular",value("deliveryClientAddress")],["Calidad del receptor",receivedBy.type],["Relación con el cliente",receivedBy.relation]]);
+    const notes = value("deliveryNotes", "");
+    const notesNode = document.querySelector("#deliveryPrintNotes");
+    notesNode.hidden = !notes;
+    notesNode.innerHTML = notes ? `<h2>Observaciones de la entrega</h2><p>${escape(notes)}</p>` : "";
     document.querySelector("#deliveryPrintIntro").innerHTML = `Yo, <strong>${escape(receivedBy.name)}</strong>, portador(a) de la cédula de identidad y electoral No. <strong>${escape(receivedBy.id)}</strong>, ${escape(receiverContext)}, mediante el presente documento <strong><em>hago constar y dejo constancia expresa</em></strong> de que he recibido de manera voluntaria, en original y en buen estado, los siguientes documentos entregados por <strong>M&M Inversiones / VegaMotors</strong>.`;
     document.querySelector("#deliveryPrintItems").innerHTML = receivedDocuments.map((document, index) => `<li>${index + 1}. ${escape(document)}</li>`).join("");
     document.querySelector("#deliveryPrintVehicle").innerHTML = `Los documentos corresponden a la motocicleta <strong>${escape(motorcycle)}</strong>, año <strong>${escape(value("deliveryMotorcycleYear"))}</strong>, color <strong>${escape(value("deliveryMotorcycleColor"))}</strong>.`;
     document.querySelector("#deliveryPrintDeclaration").textContent = "Declaro que dichos documentos han sido recibidos a mi entera satisfacción y que no tengo reclamación alguna al respecto. Me comprometo a conservarlos y utilizarlos conforme a su naturaleza y fines.";
-    document.querySelector("#deliveryPrintClosing").innerHTML = `En <strong>${escape(deliveryLocation())}</strong>, República Dominicana, a los <strong>${escape(date)}</strong>.`;
+    document.querySelector("#deliveryPrintClosing").innerHTML = `Entrega realizada en <strong>${escape(deliveryLocation())}</strong>, República Dominicana, el <strong>${escape(date)}</strong>.`;
     document.querySelector("#deliveryPrintReceiver").textContent = receivedBy.name;
     document.querySelector("#deliveryPrintReceiverId").textContent = receivedBy.id;
     document.querySelector("#deliveryPrintStaff").textContent = value("deliveryStaffName");

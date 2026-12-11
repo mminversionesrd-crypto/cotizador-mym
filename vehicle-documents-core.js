@@ -1,6 +1,6 @@
 'use strict';
 ((root) => {
-  const documentTypes = { invoice: 'Factura de venta', route: 'Carta de ruta', warranty: 'Carta de garantía', received: 'Recibido conforme', authorization: 'Autorización de crédito' };
+  const documentTypes = { invoice: 'Factura de venta', amortization:'Tabla de amortización', route: 'Carta de ruta', warranty: 'Carta de garantía', received: 'Recibido conforme', authorization: 'Autorización de crédito' };
   const authorizedParties = { jose: 'José Aníbal Moronta Mejía', jarvis: 'Jarvis Miguel Moronta Mejía', company: 'Empresa / razón social' };
   const authorizationFields = ['authorizedParty', 'authorizedCompany', 'authorizedRnc', 'authorizedAddress', 'creditScope'];
   const vehicleTypes = ['Pasola', 'Motor', 'Carro', 'Jeepeta', 'Camioneta', 'Otro'];
@@ -11,7 +11,7 @@
     plate: 'Pendiente', registration: 'Pendiente', insurance: 'En trámite', condition: 'used',
     price: '', discount: '0', taxRate: '0', other: '0', receivedAmount: '0', paymentMethod: 'Contado',
     saleNotes: '', signer: 'José Aníbal Moronta Mejía', role: 'Administrador', contact: '809-812-6946',
-    delivery: 'Los documentos del vehículo serán entregados en un término de 6 a 12 meses, dependiendo de la gestión de la Dirección General de Impuestos Internos (DGII).',
+    delivery: '',
     downPayment: '', installment: '', financingMonths: '',
     authorizedParty: '', authorizedCompany: '', authorizedRnc: '',
     authorizedAddress: 'C/ José Cabrera, esq. Joaquín Gómez, frente a Aprezio, Villa Rosa, La Vega', creditScope: 'consultation'
@@ -22,7 +22,8 @@
   const isFinanced = (values) => ['Financiado', 'Mixto'].includes(values.paymentMethod);
   function fingerprint(values) {
     const normalized = { ...values };
-    for (const key of authorizationFields) delete normalized[key];
+    for (const key of [...authorizationFields, "notarial", "checklist", "creditInitialized", "creditPrincipal", "creditRate", "creditPeriods", "creditFrequency", "creditMethod", "creditFirstDueDate"]) delete normalized[key];
+    if(isFinanced(values)&&values.creditInitialized){if(values.creditFrequency&&values.creditFrequency!=='monthly')normalized.creditFrequency=values.creditFrequency;if(values.creditMethod==='bullet')normalized.creditBullet=true;}
     if (!isFinanced(values)) for (const key of ['downPayment', 'installment', 'financingMonths']) delete normalized[key];
     return JSON.stringify(normalized);
   }
@@ -80,8 +81,8 @@
       if (!['Contado', 'Financiado', 'Mixto'].includes(values.paymentMethod)) errors.push('Selecciona la forma de pago.');
       if (isFinanced(values)) {
         if (String(values.downPayment ?? '').trim() === '' || !Number.isSafeInteger(cents(values.downPayment)) || Number(values.downPayment) < 0 || cents(values.downPayment) >= amounts.total) errors.push('Indica un inicial válido, menor que el total de venta.');
-        if (!(Number(values.installment) > 0) || !Number.isSafeInteger(cents(values.installment))) errors.push('Indica el valor de la cuota mensual.');
-        if (!Number.isInteger(Number(values.financingMonths)) || Number(values.financingMonths) < 1 || Number(values.financingMonths) > 120) errors.push('Indica un plazo de 1 a 120 meses.');
+        if ((!(Number(values.installment) > 0) && !(values.creditInitialized && values.creditMethod==='bullet' && Number(values.installment)===0)) || !Number.isSafeInteger(cents(values.installment))) errors.push('Indica el valor de la cuota mensual.');
+        if (!Number.isInteger(Number(values.financingMonths)) || Number(values.financingMonths) < 1 || Number(values.financingMonths) > (values.creditInitialized?600:120)) errors.push(values.creditInitialized?'Indica una cantidad de 1 a 600 cuotas.':'Indica un plazo de 1 a 120 meses.');
       }
     }
     return [...new Set(errors)];

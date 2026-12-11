@@ -9,7 +9,7 @@ const root = path.resolve(__dirname, "..");
 
 test("el manifiesto identifica la aplicación y sus iconos", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "app.webmanifest"), "utf8"));
-  assert.equal(manifest.name, "FinanPro | Centro de Operaciones");
+  assert.equal(manifest.name, "Centro de Financiamiento | M&M Inversiones");
   assert.equal(manifest.display, "standalone");
   assert.equal(Array.isArray(manifest.icons), true);
   assert.equal(manifest.icons.length > 0, true);

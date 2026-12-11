@@ -1,5 +1,11 @@
 # Impresión óptima — implementación
 
+## Ventanas auxiliares — 11 de diciembre de 2026
+
+Se reprodujo que dos clics rápidos en Imprimir / guardar PDF abrían dos ventanas y que las ventanas permanecían abiertas al finalizar. El motor ahora conserva una sola ventana activa: los clics posteriores la enfocan, sin crear copias. El evento `afterprint` cierra esa ventana al imprimir o cancelar. Un cierre manual o un error permite volver a intentar. No se cierran ventanas personales del usuario.
+
+`tests/print-window-lifecycle.cjs` comprueba concurrencia, cierre, reintento y ventanas bloqueadas, además del botón original de exportación Word: una descarga DOCX y cero ventanas nuevas. La inspección de PDF en `optimal-print-native.cjs` usa una copia exacta de la composición de la ventana, en el mismo origen; la captura automática PDF también emite `afterprint`, por lo que no debe usar una ventana destinada a cerrarse en ese evento. Se mantienen las comprobaciones de geometría y tipografía de la ventana original antes de copiarla.
+
 Proyecto: C:\Users\PC\Documents\Centro de Financiamiento. Fecha: 4 de noviembre de 2026.
 
 ## Uso

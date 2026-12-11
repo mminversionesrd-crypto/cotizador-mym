@@ -1,0 +1,11 @@
+# Autorización de cobro y contacto
+
+Revisión del 7 de diciembre de 2026. Módulo Formalización → Autorización de cobro. El formato tiene un renderizador propio (contact-authorization.js) y estilos acotados (contact-authorization.css), manteniendo el compositor común de impresión.
+
+Incluye ambos logos, referencia y fecha, entidad responsable, titular, cédula, teléfono, correo opcional, dirección, préstamo/expediente, colaborador y codeudor opcional. Los medios autorizados se muestran individualmente con selección visible. El documento no presume consentimiento: exige al menos una selección, y requiere teléfono o correo según el canal. El codeudor debe estar identificado completamente y ser distinto del titular. Si se elige Otra sucursal/entidad, se debe escribir su nombre.
+
+El texto delimita la finalidad del contacto y la gestión: no concede débitos automáticos, retiros, descuentos de nómina ni cargos adicionales. Las referencias se limitan a localización sin divulgación de deuda; cada firmante autoriza respecto de sus propios datos. No sustituye la autorización de consulta o reporte de crédito. La generación del PDF no acredita que el cliente haya firmado ni ejecuta contacto alguno. Criterios de finalidad y confidencialidad revisados en https://www.sb.gob.do/regulacion/leyes/ley-no-172-13-proteccion-de-los-datos/ y https://sb.gob.do/regulacion/normativas-sb/circular-sb-num-01722/ .
+
+El texto narrativo se imprime justificado, en Myriad Pro a 10 pt con interlineado 1.25. El perfil document-authorization usa ese interlineado al abrir y restaurar; la configuración conserva papel y márgenes editables. Se reserva espacio para firmas y pie con marca, dirección y teléfono. El codeudor solo aparece si se capturan sus datos. Los otros tipos de documento conservan sus recorridos.
+
+Verificación: tests/contact-authorization.test.cjs y tests/contact-authorization-browser.cjs. Se comprobaron ausencia de selección, datos según canal, cédulas, codeudor completo y distinto, marcado escapado, medios seleccionados y no seleccionados, dos logos, texto justificado e interlineado efectivo de 1.25. Los PDF con titular solo y con codeudor se verificaron como una página de 612 × 792 puntos (Carta), con texto íntegro y Myriad Pro incorporada, y se revisaron visualmente. Muestras en test-results/contact-authorization. No se realizó una impresión física.

@@ -66,9 +66,7 @@ const { chromium } = require("playwright");
     await form.locator('[name="rate"]').fill("3");
     await form.locator('[name="installments"]').fill("12");
     await form.locator('[name="lateRate"]').fill("5");
-    assert.equal(await form.locator('[name="disbursementConfirmed"]').isChecked(), false, "el sistema no debe presumir que el capital ya fue desembolsado");
-    await workspace.locator("[data-preview-alert]").getByText(/confirma que el capital fue desembolsado/i).waitFor();
-    await form.locator('[name="disbursementConfirmed"]').check();
+    assert.equal(await form.locator('[name="disbursementConfirmed"]').count(), 0, "la confirmación de desembolso ya no forma parte del pagaré");
     await workspace.locator('[data-notarial-step="4"]').click();
     await workspace.locator("[data-notarial-status].is-success").waitFor();
     assert.match(await workspace.locator("[data-notarial-status]").innerText(), /listo para revisar/i, "el formulario debe confirmar cuando el documento está completo");
@@ -97,13 +95,16 @@ const { chromium } = require("playwright");
     await page.setViewportSize({ width: 1440, height: 1000 });
 
     await form.locator("[data-notarial-print]").click();
+    await page.locator("#notarialPrintDialog[open]").waitFor();
+    assert.equal(await page.locator("#notarialPrintDialog").getAttribute("data-ready"),"true");
+    await page.locator("#notarialPrintDialog [data-np=close]").click();
 
     const report = page.locator("#notarialPromissoryPrintReport");
     assert.equal(await report.getAttribute("data-pagination-state"), "valid", "el motor notarial debe conservar una paginación válida");
     assert.equal(await report.getAttribute("data-text-integrity"), "valid", "la paginación no debe perder texto legal");
     const pageFits = await report.locator(".notarial-print-page").evaluateAll((pages) => pages.map((page) => page.scrollHeight <= page.clientHeight + 1));
     assert.equal(pageFits.every(Boolean), true, "ninguna hoja imprimible debe desbordar verticalmente");
-    assert.equal(await report.locator(".notarial-print-page:not(:last-child) .notarial-line-fill").count(), 0, "las hojas de continuación no llevan guiones de relleno");
+    assert(await report.locator('.notarial-line-fill').evaluateAll(nodes => nodes.every(node => node.getClientRects().length <= 1)), "el relleno debe permanecer en un renglón");
     assert.equal(await report.locator("strong .notarial-page-break-hyphen").count(), 0, "nombres, cifras y énfasis legales no deben partirse");
     assert.equal(await report.locator(".notarial-print-page:not(:last-child).notarial-print-page--flows-on").count(), previewPageCount - 1, "las hojas anteriores deben conservar la continuidad del texto");
     const continuationAlignment = await report.locator(".notarial-print-page:not(:last-child) .notarial-legal-copy > p:first-child").evaluateAll((paragraphs) => paragraphs.map((paragraph) => getComputedStyle(paragraph).textAlignLast));
@@ -187,8 +188,8 @@ const { chromium } = require("playwright");
       script: [...document.scripts].find((item) => item.src.includes("pagare-notarial.js"))?.src || "",
       style: [...document.styleSheets].map((item) => item.href || "").find((href) => href.includes("pagare-notarial.css")) || ""
     }));
-    assert.match(assets.script, /v=20261205-notarial-vehicle-print/, "el JavaScript notarial debe invalidar la versión anterior");
-    assert.match(assets.style, /v=20261205-notarial-vehicle-print/, "los estilos notariales deben invalidar la versión anterior");
+    assert.match(assets.script, /v=20261211-word-reviewed/, "el JavaScript notarial debe invalidar la versión anterior");
+    assert.match(assets.style, /v=20261207-notarial-dialog/, "los estilos notariales deben invalidar la versión anterior");
 
     const pageCount = await report.locator(".notarial-print-page").count();
     assert.equal(pageCount >= 1, true, "el pagaré debe producir al menos una hoja carta");

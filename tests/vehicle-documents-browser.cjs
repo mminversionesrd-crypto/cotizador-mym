@@ -19,10 +19,11 @@ const {pathToFileURL}=require('node:url');
   for(const kind of ['invoice','route','warranty','received']){
    await page.locator(`[data-vdoc-kind=${kind}]`).click();await page.locator('[data-vdoc-prepare]').click();
    await page.waitForFunction(()=>!document.querySelector('[data-vdoc-print]').disabled);
+   if(kind!=='invoice'){const legal=await page.locator('#vehicleDocumentsReport').innerText();assert.doesNotMatch(legal,/no aceptamos cambios|no podrá realizarse devolución|permita transitar/i);if(kind==='route')assert.match(legal,/no constituye autorización para transitar/);else assert.match(legal,/358-05/);}
    if(kind==='invoice')assert.match(await page.locator('[data-vdoc-status]').innerText(),/04122026001/);
    await page.locator('[data-vdoc-print]').click();
    await page.waitForFunction(()=>{const s=document.querySelector('#optimalPrintStatus');return s&&!s.textContent.includes('Componiendo');},{},{timeout:15000});
-   assert.equal(await page.locator('#optimalPrintDialog').getAttribute('data-ready'),'true',await page.locator('#optimalPrintStatus').innerText());
+   assert.equal(await page.locator('#optimalPrintDialog').getAttribute('data-ready'),'true',kind+': '+await page.locator('#optimalPrintStatus').innerText());
    const frame=page.frames().find(f=>f.name()==='optimalPrintFrame');
    const footerText=await frame.locator('.vdoc-branded-footer').innerText();for(const required of ['VEGAMOTORS MM','809-832-0442','José Cabrera','Joaquín Gómez','Aprezio','Villa Rosa, La Vega'])assert(footerText.includes(required),required);
 

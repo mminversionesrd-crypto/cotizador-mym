@@ -1,0 +1,34 @@
+/* Autorización de cobro y contacto: formato independiente, medido para Carta. */
+.document-print-sheet--authorization { font-family:'Myriad Pro',Arial,sans-serif; color:#19394f; font-size:10pt; line-height:1.25; }
+.document-print-sheet--authorization::before { content:none!important; }
+.document-print-sheet--authorization .ca-letterhead { display:block; margin:0 0 10pt; padding:0; border:0; background:#fff; }
+.document-print-sheet--authorization .ca-brand { display:flex; align-items:center; gap:12pt; margin:0 0 8pt; }
+.document-print-sheet--authorization .ca-brand img { display:block; width:80pt; height:60pt; object-fit:cover; }
+.document-print-sheet--authorization .ca-brand img:nth-child(2) { width:110pt; height:57pt; object-position:center 46%; }
+.document-print-sheet--authorization .ca-brand>div { flex:1; min-width:0; text-align:right; }
+.document-print-sheet--authorization .ca-brand b { display:block; font-size:9pt; color:#164b70; }
+.document-print-sheet--authorization .ca-brand small { display:block; margin-top:4pt; font-size:8pt; line-height:1.25; color:#4e6a7f; }
+.document-print-sheet--authorization .ca-title { display:flex; justify-content:space-between; align-items:center; gap:14pt; padding:8pt 13pt; color:#fff; background:linear-gradient(110deg,#006ab2,#0084c8); border-bottom:3pt solid #004b82; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.document-print-sheet--authorization .ca-title span { font-size:8pt; letter-spacing:1pt; color:#d8efff; }
+.document-print-sheet--authorization .ca-title h1 { margin:4pt 0 0; border:0; padding:0; font-size:18pt; line-height:1.08; text-transform:uppercase; color:#fff; }
+.document-print-sheet--authorization .ca-reference { max-width:42%; text-align:right; overflow-wrap:anywhere; }
+.document-print-sheet--authorization .ca-reference b { display:block; font-size:10pt; }
+.document-print-sheet--authorization .ca-reference small { display:block; margin-top:5pt; font-size:8pt; }
+.document-print-sheet--authorization .ca-section { margin:0 0 10pt; padding:0; }
+.document-print-sheet--authorization h2 { margin:0 0 5pt; padding:0 0 4pt; border:0; border-bottom:1px solid #cbdde9; font-size:9pt; color:#006ab2; text-transform:uppercase; letter-spacing:.5pt; }
+.document-print-sheet--authorization .ca-data { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 14pt; margin:0; border:0; }
+.document-print-sheet--authorization .ca-data>div { min-width:0; display:block; padding:2pt 0; border:0; border-bottom:1px solid #e0eaf1; break-inside:avoid; }
+.document-print-sheet--authorization .ca-data dt { margin:0 0 2pt; color:#536f83; font-size:8pt; font-weight:500; text-transform:none; letter-spacing:0; }
+.document-print-sheet--authorization .ca-data dd { margin:0; font-weight:700; overflow-wrap:anywhere; }
+.document-print-sheet--authorization .ca-channels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5pt; }
+.document-print-sheet--authorization .ca-channels>div { display:flex; align-items:center; gap:6pt; min-width:0; padding:4pt; border:1px solid #d6e4ed; color:#627d8f; font-size:9pt; }
+.document-print-sheet--authorization .ca-channels .is-selected { background:#edf6fc; border-color:#8cbddd; color:#164b70; font-weight:700; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.document-print-sheet--authorization .ca-check { display:inline-flex; align-items:center; justify-content:center; flex:0 0 12pt; width:12pt; height:12pt; border:1px solid #4b88b1; color:#006ab2; font-family:Arial,sans-serif; font-size:10pt; line-height:1; }
+.document-print-sheet--authorization .ca-consent { margin:0; padding:0; }
+.document-print-sheet--authorization .ca-consent p { margin:0 0 8pt; text-align:justify; text-justify:inter-word; line-height:1.25; overflow-wrap:anywhere; }
+.document-print-sheet--authorization .ca-signatures>div { padding:0; border:0; text-align:center; }
+.document-print-sheet--authorization .ca-signatures>div>span { display:block; border:0; border-top:1px solid #4e718a; padding-top:5pt; }
+.document-print-sheet--authorization .ca-signatures strong { display:block; font-size:9pt; overflow-wrap:anywhere; }
+.document-print-sheet--authorization .ca-signatures small { display:block; margin-top:3pt; font-size:8pt; overflow-wrap:anywhere; }
+.document-print-sheet--authorization .ca-footer { display:block; margin-top:5pt; padding:2pt 7pt; text-align:center; background:#006ab2; color:#fff; font-size:8pt; line-height:1.15; border:0; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+.document-print-sheet--authorization .ca-footer strong,.document-print-sheet--authorization .ca-footer>span { display:block; }

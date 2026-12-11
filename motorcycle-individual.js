@@ -20,7 +20,7 @@
    ${field('phone','Teléfono del comprador',data.phone)}
    ${[['type','Tipo de motocicleta'],['brand','Marca'],['model','Modelo'],['color','Color'],['year','Año'],['chassis','Chasis'],['plate','Placa / estado'],['registration','Matrícula / estado'],['insurance','Seguro / estado']].map(([id,label])=>field(id,label,data[id],id==='year'?'number':'text')).join('')}
    ${kind==='warranty'?`<label>Condición<select name="condition"><option value="used" ${data.condition!=='new'?'selected':''}>Importada con kilometraje · 15 días</option><option value="new" ${data.condition==='new'?'selected':''}>Nueva, 0 km · 30 días</option></select></label>
-    <label class="gdoc-wide">Entrega de documentos<textarea name="delivery" rows="2" maxlength="500">${T.esc(data.delivery??'Los documentos de la motocicleta serán entregados en un término de 6 a 12 meses, dependiendo de la gestión de la DGII.')}</textarea></label>`:''}
+    <label class="gdoc-wide">Entrega de documentos<textarea name="delivery" rows="2" maxlength="500">${T.esc(data.delivery??'')}</textarea></label>`:''}
    ${kind==='route'?field('signer','Firmante',data.signer||'José Aníbal Moronta Mejía')+field('role','Cargo',data.role||'Administrador')+field('contact','Teléfono de contacto',data.contact):''}
    </div><div class="gdoc-actions"><button type="submit" class="primary-btn">Preparar vista previa</button><button type="button" data-individual-print disabled>Imprimir / guardar PDF</button></div>
    <p role="status" data-individual-status></p></section></form><div class="gdoc-preview" data-individual-preview></div>`;

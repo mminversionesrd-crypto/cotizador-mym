@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const V=require('../document-engine/notarial-vehicle.js');
-const vehicle={vehicleBrand:'Suzuki',vehicleModel:'Address',vehicleYear:'1994',vehicleColor:'Negro',vehicleRegistration:'En trámite',vehiclePlate:'En trámite',vehicleChassis:'CE47A-135024'};
+const vehicle={vehicleBrand:'Suzuki',vehicleModel:'Address',vehicleYear:'1994',vehicleColor:'Negro',vehiclePlate:'En trámite',vehicleChassis:'CE47A-135024'};
 test('garantía y ejecución conservan datos y numeración del modelo de motocicleta',()=>{
  assert.equal(V.validate(vehicle),null);
  const result=V.compose({vehicle,role:'LA DEUDORA'});
@@ -29,4 +29,13 @@ test('reserva medida para firmas completas sin permitir huecos arbitrarios',()=>
  assert.deepEqual(validateDocumentLayout({sourceText:'a b',pages}),[]);
  assert(validateDocumentLayout({sourceText:'a b',pages:[{...pages[0],signatureCarry:false},pages[1]]}).some(x=>x.code==='EXCESSIVE_CONTINUATION_GAP'));
  assert(validateDocumentLayout({sourceText:'a b',pages:[{...pages[0],continuationBottom:400},pages[1]]}).some(x=>x.code==='EXCESSIVE_CONTINUATION_GAP'));
+});
+
+test("el registro no se solicita ni se imprime",()=>{ assert.equal(V.fields.includes("vehicleRegistration"),false); assert.doesNotMatch(V.compose({vehicle,role:"EL DEUDOR"}).guarantee,/registro/i); });
+
+test('permite completar el renglón de continuación solo si el relleno permanece en la misma línea',()=>{
+ const {validateDocumentLayout}=require('../document-engine/document-layout-contract.js');
+ const pages=[{legalText:'a ',contentBottom:900,pageBottom:950,hasContinuation:true,continuationBottom:900,fillCount:1,continuationFillSameLine:true}, {legalText:'b',contentBottom:300,pageBottom:950}];
+ assert(!validateDocumentLayout({sourceText:'a b',pages}).some(x=>x.code==='PREMATURE_FILL'));
+ assert(validateDocumentLayout({sourceText:'a b',pages:[{...pages[0],continuationFillSameLine:false},pages[1]]}).some(x=>x.code==='PREMATURE_FILL'));
 });

@@ -1,3 +1,4 @@
+const {editQuoteField}=require('./quote-editor-helpers.cjs');
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -7,8 +8,9 @@ const { chromium } = require("playwright");
 
 async function prepare(page) {
   await page.goto(pathToFileURL(path.resolve(__dirname, "..", "index.html")).href, { waitUntil: "domcontentloaded" });
-  await page.locator('[data-workspace-target="quote"]').first().click();
-  await page.locator("#includeCustomerData").check({ force: true });
+  await page.evaluate(() => SystemHome.openTool('quote'));
+  await editQuoteField(page,'#firstPaymentDate','2027-01-08');
+  await page.locator("label:has(#includeCustomerData)").click();
   await page.locator("#customerFirstNames").fill("Ana María");
   await page.locator("#customerLastNames").fill("Pérez Gómez");
   await page.locator("#customerId").fill("00112345678");
@@ -44,32 +46,26 @@ async function prepare(page) {
     assert.equal(await menu.locator(".workspace-menu-nav a").count(), 4, "el menú debe mostrar las cuatro etapas disponibles");
     assert.equal(await menu.locator(".workspace-choice").count(), 19, "todas las herramientas deben conservar acceso guiado");
     assert.equal(await menu.locator(".workspace-choice:not([data-tool-label])").count(), 0, "cada opción debe indicar su tipo de tarea");
-    await menu.locator("#workspaceMenu").scrollIntoViewIfNeeded();
+    await menu.locator("#systemHome").scrollIntoViewIfNeeded();
     await menu.screenshot({ path: path.join(output, "workspace-menu-desktop.png"), fullPage: false });
 
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1 });
     await prepare(desktop);
-    assert.equal(await desktop.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, "desktop no debe tener desbordamiento horizontal");
+    const desktopOverflow=await desktop.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:[...document.querySelectorAll('body *')].filter(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1}).slice(0,16).map(n=>({tag:n.tagName,id:n.id,cls:n.className,right:n.getBoundingClientRect().right}))}));
+    if(desktopOverflow.scroll>desktopOverflow.width+1)console.log('DESBORDAMIENTO',desktopOverflow);
+    assert.equal(desktopOverflow.scroll<=desktopOverflow.width+1,true,"desktop no debe tener desbordamiento horizontal");
     await desktop.evaluate(() => window.scrollTo(0, 0));
     await desktop.screenshot({ path: path.join(output, "quote-ux-desktop.png"), fullPage: false });
-    assert.equal(await desktop.locator("#monthlyRate").isVisible(), true, "las condiciones deben verse junto a la operación");
+    assert.equal(await desktop.locator('.condition-block[aria-labelledby="rateBlockTitle"] summary').isVisible(), true, "la tasa debe tener acceso visible");
     await desktop.locator("#editPartyDataBtn").click();
     await desktop.screenshot({ path: path.join(output, "quote-party-drawer-desktop.png"), fullPage: false });
     await desktop.locator("#savePartyPanelBtn").click();
     await desktop.locator("#sidebarPlanBtn").click();
-    await desktop.evaluate(() => {
-      const input = document.querySelector('input[name="planPrintMode"][value="amortization"]');
-      input.checked = true;
-      input.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    await desktop.evaluate(() => { document.body.dataset.printTarget = "quote"; });
-    await desktop.emulateMedia({ media: "print" });
-    const quoteSignatureGap = await desktop.locator("#printReport").evaluate((sheet) => {
-      const signatures = sheet.querySelector(".print-signatures");
-      return Math.round(sheet.getBoundingClientRect().bottom - signatures.getBoundingClientRect().bottom);
-    });
-    assert.equal(quoteSignatureGap <= 48, true, "las firmas de la cotización deben quedar en el pie de la hoja");
-    await desktop.locator("#printReport").screenshot({ path: path.join(output, "quote-print-preview.png") });
+    await desktop.locator("#confirmPrintBtn").click();
+    await desktop.waitForFunction(()=>document.querySelector('#optimalPrintDialog')?.dataset.ready==='true');
+    const printFrame=desktop.frames().find(f=>f.name()==='optimalPrintFrame');
+    assert(await printFrame.locator('.op-page').evaluateAll(pages=>pages.every(p=>p.scrollHeight<=p.clientHeight+1)), 'el plan no debe recortar contenido');
+    await printFrame.locator('.op-page').first().screenshot({path:path.join(output,'quote-print-preview.png')});
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     await prepare(mobile);

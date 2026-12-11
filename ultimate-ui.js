@@ -134,8 +134,14 @@
     return clone.textContent.replace(/\s+/g, " ").trim() || field.name || "Dato requerido";
   }
 
-  function isVisible(field) {
-    return !field.disabled && !field.closest("[hidden]") && field.type !== "hidden";
+  function isApplicable(field) {
+    if (field.disabled || field.type === "hidden") return false;
+    // A closed workspace or a wizard stage does not remove its required data.
+    for (let parent = field.parentElement; parent && parent !== field.form; parent = parent.parentElement) {
+      const wizardStage = field.form?.id === "creditApplicationForm" && parent.classList.contains("application-section");
+      if (parent.hidden && !wizardStage) return false;
+    }
+    return true;
   }
 
   function enhanceForm(workspace, label) {
@@ -173,13 +179,13 @@
     });
 
     function refresh() {
-      const required = [...form.querySelectorAll("[required]")].filter(isVisible);
+      const required = [...form.querySelectorAll("[required]")].filter(isApplicable);
       const complete = required.filter((field) => {
         if ((field.type === "checkbox" || field.type === "radio")) return field.checked || (field.type === "radio" && form.querySelector(`[name="${CSS.escape(field.name)}"]:checked`));
-        return String(field.value || "").trim() !== "";
+        return String(field.value || "").trim() !== "" && field.validity.valid;
       });
       const missing = required.filter((field) => !complete.includes(field));
-      const percent = required.length ? Math.round((complete.length / required.length) * 100) : 100;
+      const percent = required.length ? Math.round((complete.length / required.length) * 100) : 0;
       rail.style.setProperty("--progress", `${percent * 3.6}deg`);
       rail.querySelector("[data-progress-ring] strong").textContent = `${percent}%`;
       rail.querySelector("[data-progress-title]").textContent = percent === 100 ? "Información lista para revisar" : percent >= 60 ? "Buen avance, faltan pocos datos" : percent ? "Continúa completando la operación" : "Comienza con los datos principales";
@@ -187,18 +193,26 @@
       const list = rail.querySelector("[data-missing] ol");
       list.innerHTML = missing.slice(0, 4).map((field) => `<li>${fieldLabel(field)}</li>`).join("") || "<li class=\"is-complete\"><i class=\"fa-solid fa-circle-check\"></i> Datos esenciales completos</li>";
       rail.querySelector("[data-next-field]").disabled = missing.length === 0;
-      rail.dataset.ready = String(missing.length === 0);
+      rail.dataset.ready = String(required.length > 0 && missing.length === 0);
       rail._firstMissing = missing[0] || null;
     }
 
     rail.querySelector("[data-next-field]").addEventListener("click", () => {
       const field = rail._firstMissing;
+      const stage = field?.closest(".application-section");
+      if (stage?.hidden && form.id === "creditApplicationForm") form.querySelector(`.application-progress a[href="#${CSS.escape(stage.id)}"]`)?.click();
       field?.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
       window.setTimeout(() => field?.focus(), reduceMotion.matches ? 0 : 280);
     });
     form.addEventListener("input", refresh);
     form.addEventListener("change", refresh);
     form.addEventListener("reset", () => requestAnimationFrame(refresh));
+    let refreshQueued = false;
+    new MutationObserver(() => {
+      if (refreshQueued) return;
+      refreshQueued = true;
+      requestAnimationFrame(() => { refreshQueued = false; refresh(); });
+    }).observe(main, {subtree:true,childList:true,attributes:true,attributeFilter:["required","disabled","hidden","min","max","pattern"]});
     form._ultimateRefresh = refresh;
     refresh();
   }

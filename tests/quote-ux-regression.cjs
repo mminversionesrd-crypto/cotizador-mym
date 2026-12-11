@@ -1,3 +1,4 @@
+const {editQuoteField}=require('./quote-editor-helpers.cjs');
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
@@ -18,14 +19,14 @@ const { chromium } = require("playwright");
     page.on("pageerror", (error) => errors.push(error.message));
 
     await page.goto(pathToFileURL(path.resolve(__dirname, "..", "index.html")).href, { waitUntil: "domcontentloaded", timeout: 10000 });
-    await page.locator('[data-workspace-target="quote"]').first().click();
+    await page.evaluate(() => SystemHome.openTool('quote'));
 
-    await page.locator("#productAmount").fill("187500");
-    await page.locator("#downPayment").fill("37500");
-    assert.equal(await page.locator("#monthlyRate").isVisible(), true, "operación y condiciones deben estar disponibles en una sola pantalla");
-    await page.locator("#termSelect").fill("19");
-    await page.locator("#monthlyRate").fill("4.25");
-    await page.locator("#rateType").selectOption("monthly");
+    await editQuoteField(page,"#productAmount","187500");
+    await editQuoteField(page,"#downPayment","37500");
+    assert.equal(await page.locator('.condition-block[aria-labelledby="rateBlockTitle"] summary').isVisible(), true, "la tasa debe tener acceso visible a su formulario");
+    await editQuoteField(page,"#termSelect","19");
+    await editQuoteField(page,"#monthlyRate","4.25");
+    await editQuoteField(page,"#rateType","monthly",true);
 
     await page.locator("#productMenu > summary").click();
     await page.locator('[data-product="Smartphone"]').click();
@@ -36,8 +37,10 @@ const { chromium } = require("playwright");
     assert.equal(await page.locator("#monthlyRate").inputValue(), "4.25", "cambiar producto no debe modificar la tasa escrita");
     assert.equal(await page.locator("#rateType").inputValue(), "monthly", "cambiar producto no debe modificar el tipo de tasa");
 
+    await editQuoteField(page,'#termSelect','18');
+    await editQuoteField(page,'#firstPaymentDate','2027-01-08');
     await page.locator("label:has(#includeCustomerData)").click();
-    assert.equal(await page.locator("#customerDataPanel").isVisible(), true, "el check del cliente debe abrir su cuadro");
+    await page.locator("#customerDataPanel").waitFor({state:"visible"});
     await page.locator("#customerFirstNames").fill("Ana María");
     await page.locator("#customerLastNames").fill("Pérez Gómez");
     await page.locator("#customerId").fill("00112345678");
@@ -59,13 +62,14 @@ const { chromium } = require("playwright");
     await page.locator("#codebtorCity").fill("Santiago");
     await page.locator("#codebtorProvince").fill("Santiago");
 
-    await page.locator("#applyRecommendedConditionsBtn").click();
     await page.locator("#savePartyPanelBtn").click();
+    await page.locator("#applyRecommendedConditionsBtn").click();
     assert.equal(await page.locator("#reviewCustomer").textContent(), "Ana María Pérez Gómez");
     assert.match(await page.locator("#reviewCustomerAddress").textContent(), /Avenida Central/);
     assert.match(await page.locator("#reviewCodebtor").textContent(), /Luis Alberto Santos Díaz/);
     await page.locator("#sidebarPlanBtn").click();
-    assert.equal(await page.locator("#printModal").getAttribute("aria-hidden"), "false", "el plan debe abrirse después de validar");
+    await page.locator("#confirmPrintBtn").click();
+    await page.waitForFunction(()=>document.querySelector("#optimalPrintDialog")?.dataset.ready==="true");
     assert.match(await page.locator("#printGoodFor").textContent(), /BUENO Y VÁLIDO POR RD\$/);
     assert.equal(await page.locator("#printCodebtorSignatureBlock").getAttribute("hidden"), null, "la firma del codeudor debe aparecer cuando se incluye");
 

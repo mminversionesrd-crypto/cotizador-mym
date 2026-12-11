@@ -49,3 +49,15 @@ test('cambiar el autorizado no renumera facturas existentes',()=>{
  assert.equal(C.reserveInvoice(db,'a',v),'04122026001');
  assert.equal(C.reserveInvoice(db,'a',{...v,authorizedParty:'company',authorizedCompany:'Empresa Prueba SRL',authorizedRnc:'123456789',creditScope:'consultation-reporting'}),'04122026001');
 });
+
+test('pagaré y checklist no renumeran una factura ya reservada',()=>{
+ const v=valid(),db={invoices:[]};const first=C.reserveInvoice(db,'expediente',v);
+ assert.equal(C.reserveInvoice(db,'expediente',{...v,notarial:{principal:'100000',variant:'vehicle-double'},checklist:{'document-0':'done'}}),first);
+ assert.equal(db.invoices.length,1);
+});
+
+test('la frecuencia visible en factura y el capital al término cambian su versión',()=>{
+ const db={invoices:[]},v={...valid(),paymentMethod:'Financiado',downPayment:'20000',installment:'10000',financingMonths:'12',creditInitialized:true,creditPeriods:'12',creditFrequency:'weekly',creditMethod:'absolute'};
+ const first=C.reserveInvoice(db,'moto',v);const second=C.reserveInvoice(db,'moto',{...v,creditFrequency:'biweekly'});assert.notEqual(first,second);
+ assert.notEqual(second,C.reserveInvoice(db,'moto',{...v,creditFrequency:'biweekly',creditMethod:'bullet'}));
+});

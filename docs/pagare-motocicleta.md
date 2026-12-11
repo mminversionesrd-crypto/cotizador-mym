@@ -13,3 +13,12 @@ El motor notarial continúa separado del compositor de cartas y facturas. Las fi
 Pruebas: tests/notarial-vehicle.test.cjs, tests/notarial-debtors.test.cjs, tests/notarial-print-regression.cjs y tests/notarial-vehicle-browser.cjs. Se revisaron cuatro modalidades, singular/plural, codeudor, nueve ordinales, ausencia de solidaridad, cédulas distintas, datos de la garantía, mora decimal, folios, firmas, vista móvil y PDF Carta. En las muestras, motocicleta con un deudor usa dos hojas; con codeudor usa tres en Courier y dos en Arial. Myriad Pro también se verificó. Las muestras contienen clientes de prueba y están en test-results/notarial-vehicle.
 
 No se realizó una impresión en papel ni se modificó el documento Word original.
+
+
+## Revisión de impresión del 7 de diciembre de 2026
+- Sin número de registro, concepto de financiamiento ni confirmación de desembolso.
+- Paso Revisión: márgenes superior, inferior, izquierdo y derecho editables en mm (8–25), aplicados a medición y papel Carta.
+- Motocicletas: interlineado 1.25 a 11 pt, sin escalado ni recortes.
+- Seis combinaciones de modalidad y fuente verificadas en PDF: dos hojas Carta con firmas completas. Datos extensos o márgenes mayores pueden requerir más páginas; no se elimina contenido para forzar dos.
+
+El botón de impresión abre ahora un diálogo propio de revisión con márgenes y tipografía. Aplicar recompone el pagaré con su motor notarial, invalida la impresión mientras hay cambios y muestra exactamente el texto paginado. Los extremos libres de los renglones de continuación se completan con guiones medidos, sin añadir una línea ni alterar el texto legal.

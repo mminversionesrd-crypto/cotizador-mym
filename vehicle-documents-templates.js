@@ -18,7 +18,7 @@
   ]);
   const signatures = (entries) => '<div class="vdoc-signatures">' + entries.map(([name, description]) =>
     '<div><span></span><strong>' + text(name) + '</strong><small>' + text(description) + '</small></div>').join('') + '</div>';
-  function render(values, kind, invoiceNumber = '') {
+  function render(values, kind, invoiceNumber = '', plan = null) {
     const company = ['VegaMotors M&M', 'Firma y sello de la empresa'];
     const customer = [fullName(values), values.id + ' · Firma del cliente'];
     let content = '', closing = [customer, company];
@@ -38,31 +38,37 @@
         (C.isFinanced(values) ? '<section class="vdoc-invoice-financing"><h2>Condiciones del financiamiento</h2><dl>' + [
           ['Inicial acordado', money(Math.round(Number(values.downPayment) * 100))],
           ['Capital a financiar', money(amounts.total - Math.round(Number(values.downPayment) * 100))],
-          ['Cuota mensual', money(Math.round(Number(values.installment) * 100))],
-          ['Plazo', values.financingMonths + ' meses']
-        ].map(([label, value]) => '<div><dt>' + escape(label) + '</dt><dd>' + escape(value) + '</dd></div>').join('') + '</dl></section>' : '') +
+          [values.creditInitialized?'Cuota programada':'Cuota mensual', money(Math.round(Number(values.installment) * 100))],
+          ['Plazo', values.creditInitialized?values.creditPeriods+' cuotas · '+root.VehicleCredit.frequencies[values.creditFrequency]:values.financingMonths + ' meses']
+        ].map(([label, value]) => '<div><dt>' + escape(label) + '</dt><dd>' + escape(value) + '</dd></div>').join('') + '</dl>'+ (values.creditInitialized&&values.creditMethod==='bullet'?'<p class="vdoc-small">La cuota periódica corresponde a intereses; la última incluye el capital financiado.</p>':'')+'</section>' : '') +
         (values.saleNotes.trim() ? '<p><b>Comentarios:</b> ' + text(values.saleNotes) + '</p>' : '') +
         '<p class="vdoc-small">Haga los cheques pagaderos a VEGAMOTORS M&M. Para consultas sobre esta factura: 809-832-0442.</p>';
     }
+    if(kind==='amortization'){
+      if(!plan)throw Error('Calcula el crédito antes de preparar la tabla.');
+      const amount=value=>money(Math.round(value*100));
+      content=client(values)+'<p><b>Motocicleta:</b> '+text([values.brand,values.model,values.year].join(' · '))+' · <b>Chasis:</b> '+text(values.chassis)+'</p>'+details([
+        ['Capital financiado',amount(plan.principal)],['Tasa por período',values.creditRate+' %'],['Periodicidad',root.VehicleCredit.frequencies[values.creditFrequency]],
+        ['Cantidad de cuotas',String(plan.installments)],['Método',root.VehicleCredit.methods[values.creditMethod]],['Primera cuota',date(values.creditFirstDueDate)]
+      ])+'<table class="vdoc-amortization-table"><thead><tr><th>N.º</th><th>Vencimiento</th><th>Cuota</th><th>Capital</th><th>Interés</th><th>Saldo</th></tr></thead><tbody>'+plan.rows.map(row=>
+        '<tr><td>'+row.index+'</td><td>'+text(row.dueDate.split('-').reverse().join('/'))+'</td><td>'+amount(row.payment)+'</td><td>'+amount(row.principal)+'</td><td>'+amount(row.interest)+'</td><td>'+amount(row.balance)+'</td></tr>'
+      ).join('')+'</tbody></table>'+details([['Capital total',amount(plan.principal)],['Intereses programados',amount(plan.interest)],['Total a pagar',amount(plan.total)]])+
+      '<p class="vdoc-small">Plan programado; no acredita desembolso ni pagos recibidos. La última cuota puede ajustar centavos para cerrar el saldo. '+(values.creditMethod==='bullet'?'El capital se paga en la última cuota.':'')+'</p>';
+    }
     if (kind === 'route') {
-      content = '<p>Señores:<br><b>DIRECCIÓN GENERAL DE SEGURIDAD DE TRÁNSITO Y TRANSPORTE TERRESTRE (DIGESETT)<br>POLICÍA NACIONAL DOMINICANA<br>OTRAS ENTIDADES</b></p>' +
-        '<p>Por medio de la presente hacemos constar que ' + text(fullName(values)) + ', titular de la cédula de identidad y electoral No. ' +
-        text(values.id) + ', adquirió un vehículo con nosotros, descrito a continuación:</p>' +
-        vehicle(values) + '<p>Le pedimos que permita transitar mientras se emiten la placa y matrícula original.</p><p>Se despide atentamente.</p>';
+      content = client(values) + vehicle(values) + root.VehicleLegalClauses.route() +
+        '<p>Emitida en ' + text(values.city) + ', República Dominicana, el ' + escape(date(values.date)) + '.</p>';
       closing = [[values.signer, 'VegaMotors M&M · ' + values.role + ' · ' + values.contact]];
     }
     if (kind === 'warranty') {
-      content = '<p>Por este medio le informamos que no aceptamos cambios ni devoluciones de nuestras mercancías. La garantía de las motocicletas importadas con kilometraje es de <b>15 días</b>, y para las que son 0 km (nuevas), de <b>30 días</b>. La garantía solo aplica en máquina, en piezas originales. No damos garantía en la parte eléctrica ni estética de la motocicleta. Antes de llevarla, verifique bien su motocicleta.</p>' +
-        '<p><b>Condición de la unidad:</b> ' + (values.condition === 'new' ? 'Nueva (0 km) · 30 días' : 'Importada con kilometraje · 15 días') + '.</p>' +
-        (values.delivery.trim() ? '<p>' + text(values.delivery) + '</p>' : '') +
-        '<h2>Descripción del artículo adquirido</h2>' + vehicle(values) +
-        '<p>Hecho y firmado en ' + text(values.city) + ', República Dominicana, el ' + escape(date(values.date)) + '.</p>';
+      content = client(values) + '<p><b>Condición declarada:</b> ' + (values.condition === 'new' ? 'Nueva (0 km)' : 'Importada con kilometraje') + '.</p>' + vehicle(values) +
+        root.VehicleLegalClauses.warranty(values.condition === 'new' ? 30 : 15) +
+        (values.delivery.trim() ? '<p><b>Entrega documental acordada:</b> ' + text(values.delivery) + '</p>' : '') +
+        '<p>Leído y firmado en ' + text(values.city) + ', el ' + escape(date(values.date)) + '. Cada parte recibe un ejemplar.</p>';
     }
     if (kind === 'received') {
-      content = '<p>Acepto haber recibido conforme de <b>José Aníbal Moronta Mejía y/o VegaMotors M&M</b> el vehículo descrito a continuación:</p>' +
-        vehicle(values) + '<p>Acepto haber recibido el vehículo descrito en óptimas condiciones y totalmente funcional, el cual ha sido probado a mi entera satisfacción.</p>' +
-        '<p>Luego de recibido no podrá realizarse devolución de dinero y/o vehículo por parte del comprador, ya que fue recibido y probado a su entera satisfacción. <b>Solamente garantía de máquina.</b></p>' +
-        client(values) + '<p>En ' + text(values.city) + ', República Dominicana, el ' + escape(date(values.date)) + '.</p>';
+      content = client(values) + vehicle(values) + root.VehicleLegalClauses.received() +
+        '<p>Entrega efectuada en ' + text(values.city) + ', República Dominicana, el ' + escape(date(values.date)) + '.</p>';
     }
     if (kind === 'authorization') {
       const authorized = values.authorizedParty === 'company' ? values.authorizedCompany + ' · RNC ' + values.authorizedRnc : C.authorizedParties[values.authorizedParty];
@@ -79,8 +85,8 @@
       closing = [[fullName(values), values.id + ' · Firma del autorizante']];
     }
     const invoice = kind === 'invoice';
-    const category = { invoice: 'DOCUMENTO DE VENTA', route: 'CONSTANCIA DE TRÁNSITO', warranty: 'CONDICIONES DE GARANTÍA', received: 'CONSTANCIA DE ENTREGA', authorization: 'VERIFICACIÓN Y REPORTE DE CRÉDITO' };
-    return '<article class="vdoc-sheet' + (kind === 'authorization' ? ' vdoc-authorization-sheet' : '') + '" data-document="' + kind + '"><header class="vdoc-letterhead vdoc-branded-letterhead' + (invoice ? ' vdoc-invoice-letterhead' : '') + '">' +
+    const category = { amortization:'PLAN DE PAGOS DEL CLIENTE', invoice: 'DOCUMENTO DE VENTA', route: 'CONSTANCIA PRIVADA DE ADQUISICIÓN', warranty: 'CONDICIONES DE GARANTÍA', received: 'CONSTANCIA DE ENTREGA', authorization: 'VERIFICACIÓN Y REPORTE DE CRÉDITO' };
+    return '<article class="vdoc-sheet' + (kind === 'authorization' ? ' vdoc-authorization-sheet' : kind==='amortization'?' vdoc-amortization-sheet':'') + '" data-document="' + kind + '"><header class="vdoc-letterhead vdoc-branded-letterhead' + (invoice ? ' vdoc-invoice-letterhead' : '') + '">' +
       '<div class="vdoc-brand"><div class="vdoc-logos">' + (kind === 'authorization' ? '<img class="vdoc-mm-logo" src="LOGO%20M%26M.png" alt="M&M Inversiones">' : '') + '<img src="LOGO%20VEGAMOTORS.png" alt="VegaMotors"></div>' +
       '<div class="vdoc-company"><b>VEGAMOTORS M&M</b><small>C/ José Cabrera, esq. Joaquín Gómez<br>Frente a Aprezio · Villa Rosa, La Vega<br>Tel. 809-832-0442</small></div></div>' +
       '<div class="vdoc-branded-heading' + (invoice ? ' vdoc-invoice-heading' : '') + '"><img class="vdoc-branded-watermark" src="LOGO%20VEGAMOTORS.png" alt="" aria-hidden="true"><div><span>' + escape(category[kind]) + '</span><h1>' + (invoice ? 'FACTURA' : escape(C.documentTypes[kind])) + '</h1></div><div class="vdoc-branded-reference">' +

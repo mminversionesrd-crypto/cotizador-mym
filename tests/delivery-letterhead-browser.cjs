@@ -1,0 +1,22 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
+(async()=>{const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route('https://**',r=>r.abort());
+ const url=pathToFileURL(path.resolve('index.html')).href,out=path.resolve('test-results/delivery-letterhead');fs.mkdirSync(out,{recursive:true});await page.goto(url);await page.evaluate(()=>window.selectCotizadorWorkspace('delivery'));
+ page.setDefaultTimeout(10000);const form=page.locator('#deliveryForm');const data={deliveryClientName:'CLIENTE DE PRUEBA',deliveryClientId:'001-0000000-0',deliveryClientPhone:'8095550100',deliveryClientAddress:'Calle de prueba, Villa Rosa, La Vega',deliveryMotorcycleBrand:'Suzuki',deliveryMotorcycleModel:'Address',deliveryMotorcycleYear:'1994',deliveryMotorcycleColor:'Negro',deliveryPlateNumber:'K000001',deliveryRegistrationNumber:'MAT-00001',deliveryDate:'2026-12-07',deliveryStaffName:'EJECUTIVO DE PRUEBA',deliveryNotes:'El receptor verificó los números de placa y matrícula.'};
+ for(const [key,value]of Object.entries(data))await form.locator(`[name=${key}]`).fill(value);await form.locator('[name=deliveryBranch]').selectOption({index:1});await form.locator('[name=deliveryConfirmation]').check();
+ const toggle=async(name,value)=>{const n=form.locator(`[name=${name}]`);if(await n.isChecked()!==value)await n.locator('..').click();};
+ for(const [key,plate,registration,third]of [['placa',true,false,false],['matricula',false,true,false],['ambos-tercero',true,true,true]]){
+  await toggle('deliveryPlate',plate);await toggle('deliveryRegistration',registration);await toggle('deliveryThirdParty',third);
+  if(third)for(const [name,value]of Object.entries({deliveryReceiverName:'RECEPTOR DE PRUEBA',deliveryReceiverId:'002-0000000-0',deliveryReceiverPhone:'8095550101',deliveryReceiverRelation:'Hermano autorizado'}))await form.locator(`[name=${name}]`).fill(value);
+  await page.locator('#printDeliveryBtn').click();await page.waitForFunction(()=>{const s=document.querySelector('#optimalPrintStatus');return document.querySelector('#optimalPrintDialog')?.open&&s&&!s.textContent.includes('Componiendo');});
+  assert.equal(await page.locator('#optimalPrintDialog').getAttribute('data-ready'),'true',await page.locator('#optimalPrintStatus').innerText());
+  const f=page.frames().find(f=>f.name()==='optimalPrintFrame');assert.equal(await f.locator('.op-page').count(),1);assert.equal(await f.locator('.dl-brand img').count(),2);assert(await f.locator('img').evaluateAll(xs=>xs.every(x=>x.complete&&x.naturalWidth>0)));
+  const items=await f.locator('#optimalPages .delivery-letter-documents li').allTextContents();assert.equal(items.length,Number(plate)+Number(registration));assert.equal(items.join(' ').includes('K000001'),plate);assert.equal(items.join(' ').includes('MAT-00001'),registration);
+  const text=await f.locator('#optimalPages').innerText();for(const t of ['ACTA DE ENTREGA','Suzuki Address','1994','Negro',data.deliveryClientAddress,data.deliveryNotes,'José Cabrera','809-832-0442'])assert(text.includes(t),t);
+  const receiver=await f.locator('.delivery-letter-signatures').innerText();assert(receiver.includes(third?'RECEPTOR DE PRUEBA':'CLIENTE DE PRUEBA'));assert(receiver.includes('EJECUTIVO DE PRUEBA'));
+  const spacing=await f.locator('.op-body p').evaluateAll(xs=>xs.map(n=>{const s=getComputedStyle(n);return {align:s.textAlign,ratio:parseFloat(s.lineHeight)/parseFloat(s.fontSize)};}));assert(spacing.every(x=>x.align==='justify'&&Math.abs(x.ratio-1.25)<.01));
+  assert.equal(await f.locator('.op-signatures').count(),1);assert(await f.locator('.op-page').evaluateAll(xs=>xs.every(n=>n.scrollHeight<=n.clientHeight+2&&n.scrollWidth<=n.clientWidth+2)));
+  const pdf=await browser.newPage();await pdf.goto(url);await pdf.setContent(await f.content());await pdf.evaluate(()=>document.fonts.ready);await pdf.pdf({path:path.join(out,key+'.pdf'),preferCSSPageSize:true,printBackground:true});await pdf.close();await page.locator('[data-op=close]').click();
+ }
+ assert.deepEqual(errors,[]);console.log('PASS: timbrado azul, dos logos, 1.25, documentos seleccionados, tercero, observaciones y firmas en Carta.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1)});

@@ -537,3 +537,20 @@
 }
 .notarial-print-report.is-measuring .notarial-print-page--vehicle .notarial-signatures { row-gap:7mm; }
 @media print { .notarial-print-page--vehicle .notarial-signatures { row-gap:7mm; } }
+
+/* Misma composición legible en vista previa y papel, sin escalar el documento. */
+.notarial-print-report.is-measuring .notarial-print-page--vehicle .notarial-legal-copy { line-height:1.25; }
+@media print { .notarial-print-page--vehicle .notarial-legal-copy { line-height:1.25; } }
+
+@media screen {
+ #notarialPrintDialog { width:min(1200px,96vw); max-width:96vw; max-height:94dvh; padding:22px; border:1px solid #b9cfdf; border-radius:14px; background:#f4f8fc; color:#244b68; box-sizing:border-box; }
+ #notarialPrintDialog::backdrop { background:rgba(15,40,62,.65); }
+ #notarialPrintDialog > header { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+ #notarialPrintDialog > header h2 { margin:0; font-size:20px; }
+ #notarialPrintDialog button { padding:10px 16px; border:1px solid #a6c4db; border-radius:7px; background:white; color:#174b71; cursor:pointer; }
+ #notarialPrintDialog button:disabled { opacity:.5; cursor:default; }
+ .notarial-modal-actions { display:flex; gap:12px; margin-top:16px; }
+ .notarial-modal-preview { max-height:60dvh; overflow:auto; padding:24px; background:#e6edf3; border:1px solid #bdcfdc; }
+ .notarial-print-report.is-measuring.notarial-modal-report { display:block!important; position:static!important; left:auto!important; top:auto!important; width:max-content!important; height:auto!important; visibility:visible!important; transform:none!important; margin:auto!important; }
+ .notarial-modal-report .notarial-print-page { background:white; margin:0 auto 24px; outline:1px solid #ced9e2; }
+}

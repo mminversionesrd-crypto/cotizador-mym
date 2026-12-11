@@ -1,0 +1,45 @@
+/* Shared screen-only action palette. Printed documents retain their own branding. */
+@media screen {
+  :root { --action-blue:linear-gradient(125deg,#075ca4,#087aaa); --action-green:linear-gradient(125deg,#14634e,#087b6e); --action-violet:linear-gradient(125deg,#6241a1,#8250b5); --action-teal:linear-gradient(125deg,#086b79,#087e85); --action-coral:linear-gradient(125deg,#a73548,#bd493b); --action-amber:linear-gradient(125deg,#8f5115,#aa6619); }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,.application-btn,.pf-primary,.fcrm-primary,.desk-shortcuts button,.system-quick button,.daily-dashboard__action,.express-calculator__submit,.header-actions button,.header-actions a,.op-dialog-actions button,.vd-actions button,.vd-document-actions button,.optimal-print-actions button) {
+    --action-fill:var(--action-blue);
+    background:var(--action-fill)!important; color:#fff!important; border:1px solid #ffffff24!important;
+    border-radius:11px; box-shadow:0 3px 9px #16426720,inset 0 1px #ffffff20;
+    transition:box-shadow .18s ease,filter .18s ease,transform .18s ease;
+  }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,.application-btn,.pf-primary,.fcrm-primary,.desk-shortcuts button,.system-quick button,.daily-dashboard__action,.express-calculator__submit,.header-actions button,.header-actions a,.op-dialog-actions button,.vd-actions button,.vd-document-actions button,.optimal-print-actions button):is(:hover,:focus-visible):not(:disabled) { filter:brightness(1.08); box-shadow:0 6px 15px #16426730,inset 0 1px #ffffff30; }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,.application-btn,.desk-shortcuts button,.system-quick button):active:not(:disabled) { transform:translateY(1px); }
+  body :is(.header-actions,.desk-shortcuts) { gap:12px!important; }
+  body :is(.desk-shortcuts,.system-quick) button:nth-child(4n+2) { --action-fill:var(--action-green); }
+  body :is(.desk-shortcuts,.system-quick) button:nth-child(4n+3) { --action-fill:var(--action-green); }
+  body :is(.desk-shortcuts,.system-quick) button:nth-child(4n+4) { --action-fill:var(--action-amber); }
+  body .desk-shortcuts button[data-system-documents] { --action-fill:var(--action-violet); }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,.application-btn,.pf-primary,.fcrm-primary,button):is([id*="Save"],[id*="save"],[id*="Approve"],[data-action="save"],[type="submit"]) { --action-fill:var(--action-green); }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,button):is([id*="Print"],[id*="print"],[id*="Word"],[id*="Export"],[data-system-documents]) { --action-fill:var(--action-violet); }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,button):is([id*="Calc"],[id*="Calculate"],.express-calculator__submit) { --action-fill:var(--action-teal); }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,button):is([id*="Delete"],[id*="Remove"],[data-action="delete"],.danger-btn) { --action-fill:var(--action-coral); }
+  body .app-header .header-actions #newQuoteBtn { --action-fill:var(--action-green); background:var(--action-fill)!important; border-color:#ffffff24!important; }
+  body .app-header .header-actions #quoteHeaderSettingsBtn { --action-fill:var(--action-violet); }
+  body :is(.vdoc-actions button,[data-vdoc-word]) { --action-fill:var(--action-blue); background:var(--action-fill); color:#fff; border:1px solid #ffffff24; border-radius:11px; box-shadow:0 3px 9px #16426720; }
+  body button[data-vdoc-save] { --action-fill:var(--action-green); }
+  body :is(button[data-vdoc-package],button[data-vdoc-print],button[data-vdoc-word]) { --action-fill:var(--action-violet); }
+  body .vdoc-document-tabs button { background:linear-gradient(125deg,#edf5fc,#e2eef9); color:#1b506f; }
+  body .vdoc-document-tabs button[aria-pressed="true"] { background:var(--action-violet); color:white; border-color:transparent; }
+  body .app-header .header-actions .quiet-btn { background:var(--action-fill)!important; color:#fff!important; border-color:#ffffff24!important; }
+  body :is(.desk-shortcuts,.system-quick,.header-actions) :is(button,a) :is(i,span,small) { color:inherit!important; }
+  body .system-tool { --tile-color:#0769a5; --tile-light:#eaf4ff; border-top:3px solid var(--tile-color); background:linear-gradient(145deg,#fff 55%,var(--tile-light)); }
+  body .system-tool:nth-child(5n+2) { --tile-color:#7148aa; --tile-light:#f3edfb; }
+  body .system-tool:nth-child(5n+3) { --tile-color:#117363; --tile-light:#e8f7f1; }
+  body .system-tool:nth-child(5n+4) { --tile-color:#ad5038; --tile-light:#fff0e9; }
+  body .system-tool:nth-child(5n) { --tile-color:#146e83; --tile-light:#e7f5f9; }
+  body .system-tool :is(.system-tool-bottom,.system-tool-orbit) { color:var(--tile-color); }
+  body .system-tool .system-tool-bottom>span { background:var(--tile-color); color:#fff; border-radius:8px; }
+  body .system-tool:hover { border-color:var(--tile-color); box-shadow:0 5px 18px #173b5914; }
+  body .system-sidebar nav button:nth-of-type(3n+2) .system-nav-icon { color:#e3b8ff; background:#8459be2b; }
+  body .system-sidebar nav button:nth-of-type(3n) .system-nav-icon { color:#8be3d0; background:#178f782b; }
+  body :is(.primary-btn,.secondary-btn,.quiet-btn,.pf-primary,.fcrm-primary,.desk-shortcuts button,.system-quick button,.header-actions button):disabled { filter:grayscale(.65); opacity:.55; box-shadow:none; cursor:not-allowed; }
+  body :is(button,a):focus-visible { outline:3px solid #1982c5; outline-offset:3px; }
+}
+@media screen and (prefers-reduced-motion:reduce) {
+ body :is(button,a) { transition:none!important; }
+}

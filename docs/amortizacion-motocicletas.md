@@ -1,0 +1,11 @@
+# Condiciones y amortización de motocicletas
+
+En Documentos de motocicletas se agregó la opción Tabla de amortización. Solicita capital, tasa por período (hasta dos decimales), cantidad de cuotas, periodicidad mensual/quincenal/semanal, método de cálculo y primera fecha de pago. La quincena corresponde a 15 días; el plazo representa cantidad de cuotas, no conversión implícita de meses a semanas.
+
+El motor compartido `vehicle-credit.js` calcula el pagaré y la tabla. Soporta saldo absoluto, saldo insoluto con cuota fija y pagos de interés con capital al término; valida fechas y valores; reconcilia importes en centavos y cierra el saldo en cero. En meses cortos preserva el día original cuando sea posible (31 de enero → 28 de febrero → 31 de marzo). La última cuota refleja el ajuste de centavos, incluido en el texto del pagaré cuando corresponde. No se certifican pagos ni desembolso por generar la tabla.
+
+Las condiciones alimentan el pagaré, checklist y campos de financiamiento de la factura. Si una factura financiada utiliza un plan, el capital debe coincidir con venta menos inicial antes de prepararla. En la factura se identifica la periodicidad real; los pagos de capital al término llevan aclaración. Los borradores previos sin plan mantienen su flujo anterior. El expediente se guarda en este navegador con sus entradas; no guarda miles de filas calculadas en el almacenamiento local. Un caché de cálculo reutiliza el plan mientras no cambien sus condiciones.
+
+La tabla usa el timbrado azul y logo VegaMotors. El perfil `vehicle-amortization` permite paginar la tabla sin aplicar la restricción de una hoja de las cartas. Se repite encabezado de tabla, conserva filas e importes, reserva firmas y muestra el cierre en la última página. Las cartas mantienen su validación de una hoja.
+
+Validación: pruebas de reconciliación por método/frecuencia, tasa cero, cuota única de capital al término, fechas de fin de mes, datos inválidos y borradores con capital formateado. Flujo real de 12 cuotas (una hoja Carta en la muestra) y 120 cuotas (seis hojas), conservación de todas las filas, vista previa, PDF, formularios en móvil, condiciones compartidas y guardado/reapertura. Se inspeccionó el PDF renderizado. No se probó una impresora física.

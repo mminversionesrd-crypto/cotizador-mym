@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#073a61">
     <title>Centro de financiamiento M&amp;M</title>
     <link rel="manifest" href="app.webmanifest">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="styles.css?v=20261113-quote-workspace">
-  <link rel="stylesheet" href="pagare-notarial.css?v=20261205-notarial-vehicle-print">
+  <link rel="stylesheet" href="pagare-notarial.css?v=20261207-notarial-dialog">
     <link rel="stylesheet" href="menu-empresarial.css?v=20261012-quoteux1">
     <link rel="stylesheet" href="calculadora-express.css?v=20261105-term-visibility">
     <link rel="stylesheet" href="quote-reference.css?v=20261113-proportions">
@@ -20,9 +20,11 @@
 <link rel="stylesheet" href="financing-crm.css?v=20261113-crm-motion">
 <link rel="stylesheet" href="performance.css?v=20261110-office">
 <link rel="stylesheet" href="transfer-checklist.css?v=20261127-large-logo">
-<link rel="stylesheet" href="vehicle-documents.css?v=20261205-contact-footer">
-<link rel="stylesheet" href="document-management.css?v=20261027-footer4">
-<link rel="stylesheet" href="document-engine/optimal-print.css?v=20261205-notarial-vehicle-print"><link rel="stylesheet" href="crm-design.css?v=20261127-redesign"></head>
+<link rel="stylesheet" href="delivery-letterhead.css?v=20261207">
+<link rel="stylesheet" href="contact-authorization.css?v=20261207">
+<link rel="stylesheet" href="vehicle-documents.css?v=20261211-word-reviewed">
+<link rel="stylesheet" href="document-management.css?v=20261208-legal">
+<link rel="stylesheet" href="document-engine/optimal-print.css?v=20261211-word-reviewed"><link rel="stylesheet" href="crm-design.css?v=20261210-buttons"><link rel="stylesheet" href="color-actions.css?v=20261211-gradients"></head>
   <body>
     <a class="skip-link" href="#workspaceMenu">Saltar al contenido principal</a>
     <main class="app-shell">
@@ -605,15 +607,17 @@
 
     <section class="delivery-print-report" id="deliveryPrintReport" aria-label="Constancia de entrega imprimible">
       <article class="delivery-print-sheet delivery-print-letter">
-        <header class="delivery-letter-header"><div class="delivery-letter-brand"><img src="LOGO%20M%26M.png" alt="M&M Inversiones"><img src="LOGO%20VEGAMOTORS.png" alt="VegaMotors"></div><span id="deliveryPrintReference"></span></header>
-        <h1>ACTA DE ENTREGA DE DOCUMENTOS</h1>
+        <header class="delivery-letter-header dl-header"><div class="dl-brand"><img src="LOGO%20M%26M.png" alt="M&M Inversiones"><img src="LOGO%20VEGAMOTORS.png" alt="VegaMotors"><div><b>M&M INVERSIONES / VEGAMOTORS</b><small>C/ José Cabrera, esq. Joaquín Gómez, frente a Aprezio<br>Villa Rosa, La Vega · Tel. 809-832-0442</small></div></div><div class="dl-title"><div><span>CONSTANCIA DE RECEPCIÓN</span><h1>Acta de entrega<br>de documentos</h1></div><div class="dl-reference"><b id="deliveryPrintReference"></b><small id="deliveryPrintDate"></small></div></div></header>
+        <dl class="dl-data" id="deliveryPrintData"></dl>
         <p class="delivery-letter-intro" id="deliveryPrintIntro"></p>
         <section class="delivery-letter-documents"><h2>Documentos recibidos:</h2><ol id="deliveryPrintItems"></ol></section>
         <p class="delivery-letter-unit" id="deliveryPrintVehicle"></p>
         <p class="delivery-letter-declaration" id="deliveryPrintDeclaration"></p>
         <p class="delivery-letter-closing">Sin más que tratar, firmamos la presente acta en dos (2) ejemplares del mismo tenor y efecto legal, quedando una en poder de cada parte.</p>
         <p class="delivery-letter-date" id="deliveryPrintClosing"></p>
+        <section class="dl-notes" id="deliveryPrintNotes" hidden></section>
         <section class="delivery-letter-signatures"><div><span></span><small>Recibido por</small><b id="deliveryPrintReceiver">Nombre del receptor</b><em id="deliveryPrintReceiverId">Cédula / pasaporte</em></div><div><span></span><small>Entregado por M&M Inversiones / VegaMotors</small><b id="deliveryPrintStaff">Nombre del colaborador</b><em id="deliveryPrintLocation">Sucursal</em></div></section>
+        <footer class="dl-footer"><strong>VEGAMOTORS MM / M&M INVERSIONES · Tel. 809-832-0442</strong><span>C/ José Cabrera, esq. Joaquín Gómez, frente a Aprezio · Villa Rosa, La Vega</span></footer>
       </article>
     </section>
 
@@ -760,17 +764,17 @@
       </section>
     </dialog>
 
-    <script src="vendor-docx.js"></script>
-    <script src="vendor-xlsx-style.js"></script>
-  <script src="document-engine/page-geometry.js?v=20261015-print9"></script>
+    <script src="export-libraries.js?v=20261208-audit"></script>
+  <script src="document-engine/page-geometry.js?v=20261207-notarial-dialog"></script>
   <script src="document-engine/document-blocks.js?v=20261015-layout6"></script>
   <script src="document-engine/pagination-engine.js?v=20261015-layout5"></script>
   <script src="document-engine/line-finisher.js?v=20261015-layout3"></script>
-  <script src="document-engine/document-layout-contract.js?v=20261205-signature-reserve"></script>
+  <script src="document-engine/document-layout-contract.js?v=20261207-notarial-dialog"></script>
   <script src="document-engine/notarial-fonts.js?v=20261015-layout8"></script>
-  <script src="document-engine/notarial-vehicle.js?v=20261205"></script>
+  <script src="document-engine/notarial-vehicle.js?v=20261207-notarial-dialog"></script>
   <script src="document-engine/notarial-debtors.js?v=20261205-codebtor"></script>
-  <script src="pagare-notarial.js?v=20261205-notarial-vehicle-print"></script>
+  <script src="vehicle-credit.js?v=20261210-credit"></script>
+  <script src="pagare-notarial.js?v=20261211-word-reviewed"></script>
     <script src="preapplication-core.js?v=20261009-codeudor1"></script>
     <script src="operation-core.js?v=20261013-1"></script>
     <script src="operation-repository.js?v=20261113-team-route"></script>
@@ -779,34 +783,36 @@
     <script src="collateral-evaluation.js?v=20261013-1"></script>
     <script src="product-flows.js?v=20261013-1"></script>
     <script src="document-center.js?v=20261013-1"></script>
-    <script src="app.js?v=20261113-quote-workspace"></script>
+    <script src="contact-authorization.js?v=20261207"></script>
+<script src="app.js?v=20261208-audit"></script>
     <script src="pagare-privado.js?v=20261026-print1"></script>
     <script src="calculadora-express.js?v=20261105-weekly"></script>
     <script src="operation-workbench.js?v=20261022-crm1"></script>
     <script src="menu-acordeon.js"></script>
-    <script src="ultimate-ui.js?v=20261013-1"></script>
+    <script src="ultimate-ui.js?v=20261208-audit"></script>
     <script>
       if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
         navigator.serviceWorker.register("./service-worker.js").catch(() => {});
       }
     </script>
-  <script src="system-navigation.js?v=20261127-transfer"></script>
+  <script src="system-navigation.js?v=20261210-credit"></script>
 <script src="financing-crm-core.js?v=20261113-team-route"></script>
 <script src="financing-crm.js?v=20261127-redesign"></script>
 <script src="financing-form-bridge.js?v=20261022-crm1"></script>
 <script src="bank-dashboard.js?v=20261022-crm1"></script>
-<script src="document-management-core.js?v=20261027-footer4"></script>
+<script src="document-management-core.js?v=20261208-legal"></script>
 <script src="document-management-finance.js?v=20261027-footer4"></script>
-<script src="document-management-templates.js?v=20261027-footer4"></script>
-<script src="vehicle-documents-core.js?v=20261205-authorization"></script>
-<script src="vehicle-documents-templates.js?v=20261205-contact-footer"></script>
-<script src="vehicle-documents.js?v=20261205-authorization-spacing"></script>
-<script src="motorcycle-individual.js?v=20261119"></script>
+<script src="vehicle-legal-clauses.js?v=20261208"></script>
+<script src="document-management-templates.js?v=20261208-legal"></script>
+<script src="vehicle-documents-core.js?v=20261210-credit"></script>
+<script src="vehicle-documents-templates.js?v=20261210-credit"></script>
+<script src="vehicle-documents.js?v=20261211-word-reviewed"></script>
+<script src="motorcycle-individual.js?v=20261208-legal"></script>
 <script src="document-management.js?v=20261204-vehicles"></script>
 <script src="performance-core.js?v=20261110-audit"></script>
 <script src="performance.js?v=20261113-team-route"></script>
 <script src="transfer-checklist.js?v=20261127"></script>
-<script src="dossier-checklist.js?v=20261119-details"></script>
+<script src="dossier-checklist.js?v=20261208-vehicle-suite"></script>
 <script src="system-home.js?v=20261127-redesign"></script>
-<script src="document-engine/print-style-bundle.js?v=20261205-notarial-vehicle-print"></script><script src="document-engine/print-profiles.js?v=20261205-notarial-vehicle-print"></script><script src="document-engine/optimal-print.js?v=20261205-notarial-vehicle-print"></script></body>
+<script src="document-engine/print-style-bundle.js?v=20261211-word-reviewed"></script><script src="document-engine/print-profiles.js?v=20261211-single-window"></script><script src="document-engine/optimal-print.js?v=20261211-single-window"></script><script src="document-engine/document-format.js?v=20261211-word-reviewed"></script><script src="document-engine/document-model.js?v=20261211-word-reviewed"></script><script src="document-engine/docx-layout.js?v=20261211-word-reviewed"></script><script src="vehicle-documents-word.js?v=20261211-word-reviewed"></script></body>
 </html>

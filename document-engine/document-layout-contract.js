@@ -12,7 +12,7 @@
       if (index < pages.length - 1 && (!page.legalText.trim() || !page.hasContinuation)) diagnostics.push({ code: "EMPTY_CONTINUATION", page: index + 1 });
       if (index === pages.length - 1 && !page.legalText.trim()) diagnostics.push({ code: "EMPTY_CONTINUATION", page: index + 1 });
       if (page.signatureBottom != null && page.signatureBottom > page.pageBottom - safetyPx) diagnostics.push({ code: "SIGNATURE_MARGIN", page: index + 1 });
-      if (index < pages.length - 1 && page.fillCount > 0) diagnostics.push({ code: "PREMATURE_FILL", page: index + 1 });
+      if (index < pages.length - 1 && page.fillCount > 0 && !page.continuationFillSameLine) diagnostics.push({ code: "PREMATURE_FILL", page: index + 1 });
       // A closing carried intact to the final page leaves its measured space on the prior page.
       // Apply this allowance only to that penultimate page and the actual final signature block.
       const next = pages[index + 1];

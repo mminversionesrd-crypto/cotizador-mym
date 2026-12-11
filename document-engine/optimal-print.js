@@ -4,11 +4,11 @@
  const P=window.PrintProfiles;
  const nativePrint=window.print.bind(window);
  const signatures='.print-signatures,.delivery-letter-signatures,.delivery-print-signatures,.credit-print-signatures,.evaluation-print-signatures,.collection-print-signatures,.collection-print-promise>div,.preapplication-print-signatures,.preapplication-v3-print-signatures,.document-print-signatures,.gdoc-signatures,.vdoc-signatures,.checklist-print-executive';
- const map={'credit-authorization':'#vehicleDocumentsReport .vdoc-authorization-sheet','vehicle-documents':'#vehicleDocumentsReport .vdoc-sheet','transfer-checklist':'#transferChecklistReport .transfer-print-sheet','motorcycle-individual':'#motorcycleIndividualReport .gdoc-sheet','dossier-checklist':'#checklistPrintReport .checklist-print-sheet',quote:'#printReport',application:'#creditPrintReport .credit-print-sheet',evaluation:'#evaluationPrintReport .evaluation-print-sheet',delivery:'#deliveryPrintReport .delivery-print-sheet',collection:'.collection-print-report .collection-print-sheet',preapplication:'.preapplication-print-report .preapplication-print-sheet','preapplication-v3':'.preapplication-v3-print-sheet','gestion-documental':'#gdocPrint .gdoc-sheet'};
- let dialog,frame,status,profile,sourceSnapshot=[],target='',generation=0,units='mm';
+ const map={'vehicle-amortization':'#vehicleDocumentsReport .vdoc-sheet[data-document=amortization]','credit-authorization':'#vehicleDocumentsReport .vdoc-authorization-sheet','vehicle-documents':'#vehicleDocumentsReport .vdoc-sheet','transfer-checklist':'#transferChecklistReport .transfer-print-sheet','motorcycle-individual':'#motorcycleIndividualReport .gdoc-sheet','dossier-checklist':'#checklistPrintReport .checklist-print-sheet',quote:'#printReport',application:'#creditPrintReport .credit-print-sheet',evaluation:'#evaluationPrintReport .evaluation-print-sheet',delivery:'#deliveryPrintReport .delivery-print-sheet',collection:'.collection-print-report .collection-print-sheet',preapplication:'.preapplication-print-report .preapplication-print-sheet','preapplication-v3':'.preapplication-v3-print-sheet','gestion-documental':'#gdocPrint .gdoc-sheet'};
+ let dialog,frame,status,profile,sourceSnapshot=[],sourceRevision=null,target='',generation=0,units='mm',printWindow=null;
  const lengths=['width','height','top','right','bottom','left','signatureSpace'];
  function el(tag,attrs={},text){const n=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(text!==undefined)n.textContent=text;return n;}
- function load(){const fallback=target==='preapplication-v3'?{orientation:'landscape'}:target==='quote'?{signatureSpace:15}:target==='credit-authorization'?{fontFamily:'Myriad Pro',lineHeight:1.5}:{};try{return P.validate({...fallback,...JSON.parse(localStorage.getItem(P.storageKey+':'+target)||'{}'),...(['vehicle-documents','credit-authorization'].includes(target)?{fontFamily:'Myriad Pro'}:{})});}catch{return P.validate(fallback);}}
+ function load(){const fallback=target==='preapplication-v3'?{orientation:'landscape'}:['quote','dossier-checklist'].includes(target)?{signatureSpace:15}:target==='credit-authorization'?{fontFamily:'Myriad Pro',lineHeight:1.5}:['document-authorization','delivery','vehicle-amortization','vehicle-documents'].includes(target)?{fontFamily:'Myriad Pro',lineHeight:1.25,signatureSpace:15}:{};try{return P.validate({...fallback,...JSON.parse(localStorage.getItem(P.storageKey+':'+target)||'{}'),...(['vehicle-documents','credit-authorization','document-authorization','delivery','vehicle-amortization'].includes(target)?{fontFamily:'Myriad Pro'}:{}),...(['document-authorization','delivery','vehicle-amortization','vehicle-documents'].includes(target)?{lineHeight:1.25}:{})});}catch{return P.validate(fallback);}}
  function printCSS(){
   if(window.PrintStyleBundle){const sheet=new CSSStyleSheet();sheet.replaceSync(window.PrintStyleBundle);const fixed=[];function collect(rules){for(const rule of rules){if(rule.type===CSSRule.PAGE_RULE)continue;if(rule.type===CSSRule.MEDIA_RULE){if(rule.conditionText==='all'||rule.conditionText==='print')collect(rule.cssRules);}else fixed.push(rule.cssText);}}collect(sheet.cssRules);return fixed.join('\n');}
   const result=[];
@@ -42,7 +42,7 @@
   dialog.addEventListener('close',()=>{generation++;window.dispatchEvent(new Event('afterprint'));});
   dialog.addEventListener('click',async e=>{const action=e.target.closest('[data-op]')?.dataset.op;if(!action)return;
    if(action==='close'){dialog.close();return;}
-   if(action==='reset'){fill(P.validate(target==='credit-authorization'?{fontFamily:'Myriad Pro',lineHeight:1.5}:{}));await rebuild();return;}
+   if(action==='reset'){fill(P.validate(target==='dossier-checklist'?{signatureSpace:15}:target==='credit-authorization'?{fontFamily:'Myriad Pro',lineHeight:1.5}:['document-authorization','delivery','vehicle-amortization','vehicle-documents'].includes(target)?{fontFamily:'Myriad Pro',lineHeight:1.25,signatureSpace:15}:{}));await rebuild();return;}
    if(action==='print'){await printPrepared();return;}
    if(action==='save'){try{const valid=readProfile();localStorage.setItem(P.storageKey+':'+target,JSON.stringify(valid));await rebuild();}catch(error){fail(error);}return;}
    await rebuild();
@@ -52,26 +52,30 @@
  function readProfile(){const p=Object.fromEntries(new FormData(dialog.querySelector('form')));if(units==='in')for(const key of lengths)p[key]=Number((Number(p[key])*25.4).toFixed(6));for(const key of lengths)p[key]=Number(Number(p[key]).toFixed(6));delete p.units;return P.validate(p);}
  function fail(error){dialog.dataset.ready='false';status.textContent=error.message;dialog.querySelector('[data-op=print]').disabled=true;}
  async function printPrepared(){
+  if(printWindow&&!printWindow.closed){printWindow.focus();return;}
   if(dialog?.dataset.ready!=='true')return;
   const html=frame.contentDocument.documentElement.outerHTML;
   const popup=window.open('','_blank','popup,width=1000,height=900');
   if(!popup){status.textContent='Permite abrir la ventana de impresión para continuar.';return;}
+  printWindow=popup;
+  const release=()=>{if(printWindow===popup)printWindow=null;};
   try{
-   if(popup.closed)return;
+   if(popup.closed){release();return;}
    popup.document.open();popup.document.write('<!doctype html>'+html);popup.document.close();popup.document.title='Impresión · Centro de Financiamiento';
    popup.document.body.dataset.printStage='resources';
    popup.document.body.getBoundingClientRect();
    let timer;try{await Promise.race([resources(popup.document),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('No se pudieron cargar todas las imágenes de la impresión. Revisa las imágenes y vuelve a intentarlo.')),15000);})]);}finally{clearTimeout(timer);}
    popup.document.body.getBoundingClientRect();
-   if(popup.closed)return;
+   if(popup.closed){release();return;}
+   popup.addEventListener('afterprint',()=>{release();if(!popup.closed)popup.close();},{once:true});
    popup.document.body.dataset.printStage='printing';popup.focus();popup.print();
    if(!popup.closed)popup.document.body.dataset.printSubmitted='true';
-  }catch(error){if(!popup.closed)popup.close();status.textContent=error.message;}
+  }catch(error){release();if(!popup.closed)popup.close();status.textContent=error.message;}
  }
  function clean(node){node.querySelectorAll('script,iframe,object,embed,[data-signature-spacer]').forEach(n=>n.remove());for(const n of [node,...node.querySelectorAll('*')])for(const attr of [...n.attributes])if(/^on/i.test(attr.name))n.removeAttribute(attr.name);return node;}
  function snapshot(nodes){return nodes.map(node=>{
   const clone=clean(node.cloneNode(true));
-  for(const image of clone.querySelectorAll('img')){try{const key=decodeURIComponent(new URL(image.getAttribute('src'),document.baseURI).pathname.split('/').pop());if(Object.hasOwn(window.PrintImageBundle||{},key))image.src=window.PrintImageBundle[key];}catch{}}
+  for(const image of clone.querySelectorAll('img')){try{const key=decodeURIComponent(new URL(image.getAttribute('src'),document.baseURI).pathname.split('/').pop());if(/LOGO/i.test(key))image.dataset.opLogo='true';if(Object.hasOwn(window.PrintImageBundle||{},key))image.src=window.PrintImageBundle[key];}catch{}}
   const parent=node.parentElement;
   return {node:clone,parent:parent&&(/report/.test(parent.className)||parent.id==='gdocPrint')?parent.cloneNode(false):null};
  });}
@@ -92,7 +96,7 @@
    const css=d.createElement('style');css.textContent=layoutCSS(profile);d.head.append(css);
    if(profile.fontFamily==='Myriad Pro'){try{await Promise.all([d.fonts.load('10pt "Myriad Pro"'),d.fonts.load('bold 10pt "Myriad Pro"')]);}catch{throw Error('No se pudo cargar Myriad Pro. Verifica que la fuente esté instalada.');}if(version!==generation)return;}
    const staging=d.createElement('div');staging.className='op-staging';d.body.append(staging);
-   for(const item of sourceSnapshot){const copy=d.importNode(item.node,true);if(!profile.showLogos)copy.querySelectorAll('img').forEach(n=>{if(/LOGO/i.test(n.getAttribute('src')||''))n.remove();});if(item.parent){const wrap=d.importNode(item.parent,false);wrap.style.setProperty('display','block','important');wrap.append(copy);staging.append(wrap);}else staging.append(copy);}
+   for(const item of sourceSnapshot){const copy=d.importNode(item.node,true);if(!profile.showLogos)copy.querySelectorAll('img').forEach(n=>{if(n.dataset.opLogo==='true'||/LOGO/i.test(n.getAttribute('src')||''))n.remove();});if(item.parent){const wrap=d.importNode(item.parent,false);wrap.style.setProperty('display','block','important');wrap.append(copy);staging.append(wrap);}else staging.append(copy);}
    await resources(d);if(version!==generation)return;
    const copies=sourceSnapshot.map((_,i)=>staging.children[i].matches('.op-source')?staging.children[i]:sourceSnapshot[i].parent?staging.children[i].firstElementChild:staging.children[i]);
    const output=d.createElement('div');output.id='optimalPages';d.body.append(output);
@@ -225,13 +229,14 @@
   setup();dialog.dataset.ready='false';if(!dialog.open)dialog.showModal();
   if(!nodes.length){fail(Error('No se encontró el formato de este documento. No se enviará una impresión incompleta.'));return;}
   sourceSnapshot=snapshot(nodes);
+  sourceRevision=document.querySelector('#vehicleDocumentsWorkspace')?.hidden===false?window.VehicleDocuments?.exportContext().revision:null;
   if(target==='gestion-documental'){
    const schedule=sourceSnapshot.filter(item=>item.node.dataset.document==='amortization');
    if(schedule.length>1){const first=schedule[0].node;const tbody=first.querySelector('tbody');for(const item of schedule.slice(1))for(const row of item.node.querySelectorAll('tbody tr'))tbody.append(row.cloneNode(true));const sig=schedule.at(-1).node.querySelector(signatures);if(sig&&!first.querySelector(signatures))first.querySelector('.gdoc-page-bottom').prepend(sig.cloneNode(true));sourceSnapshot=sourceSnapshot.filter(item=>item===schedule[0]||!schedule.includes(item));}
   }
   fill(load());await rebuild();
  }
- window.OptimalPrint={open,rebuild,version:P.version,get profile(){return profile;},lastResult:null};
+ window.OptimalPrint={open,rebuild,version:P.version,get sourceRevision(){return sourceRevision;},get target(){return target;},get profile(){return profile;},lastResult:null};
  window.print=()=>{open().catch(error=>{setup();if(!dialog.open)dialog.showModal();fail(error);});};
  document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='p'){
   event.preventDefault();

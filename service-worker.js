@@ -1,21 +1,23 @@
 "use strict";
 
-const CACHE_NAME = "mym-financiamiento-notarial-vehicle-v62";
-const APP_SHELL = [
+const CACHE_NAME = "mym-financiamiento-single-window-v80";
+const APP_SHELL = ["./document-engine/document-format.js","./document-engine/document-model.js","./document-engine/docx-layout.js","./vehicle-documents-word.js",
   "./cotizacion-motocicletas.html",
   "./cotizacion-motocicletas.css",
   "./cotizacion-motocicletas.js",
-  "./document-engine/print-profiles.js?v=20261205-notarial-vehicle-print",
-  "./document-engine/optimal-print.js?v=20261205-notarial-vehicle-print",
-  "./document-engine/print-style-bundle.js?v=20261205-notarial-vehicle-print",
-  "./document-engine/optimal-print.css?v=20261205-notarial-vehicle-print",
+  "./document-engine/print-profiles.js",
+  "./document-engine/optimal-print.js",
+  "./document-engine/print-style-bundle.js",
+  "./document-engine/optimal-print.css",
   "./document-management-core.js",
   "./document-management-finance.js",
   "./document-management-templates.js",
   "./document-management.js",
   "./vehicle-documents.js",
+  "./vehicle-credit.js",
   "./vehicle-documents-core.js",
   "./vehicle-documents-templates.js",
+  "./vehicle-legal-clauses.js",
   "./vehicle-documents.css",
   "./motorcycle-individual.js",
   "./document-management.css",
@@ -27,11 +29,11 @@ const APP_SHELL = [
   "./bank-dashboard.css",
   "./system-home.css",
   "./crm-design.css",
+  "./color-actions.css",
   "./system-home.js",
   "./dossier-checklist.js",
   "./transfer-checklist.js",
   "./transfer-checklist.css",
-  "./system-home.js?v=20261127-redesign",
   "./performance-core.js",
   "./performance.js",
   "./performance.css",
@@ -52,6 +54,9 @@ const APP_SHELL = [
   "./collateral-evaluation.js",
   "./document-center.js",
   "./app.js",
+  "./contact-authorization.js",
+  "./contact-authorization.css",
+  "./delivery-letterhead.css",
   "./pagare-notarial.css",
   "./pagare-notarial.js",
   "./document-engine/page-geometry.js",
@@ -64,7 +69,19 @@ const APP_SHELL = [
   "./document-engine/notarial-vehicle.js",
   "./escudo-notarial.png",
   "./LOGO%20M%26M.png",
-  "./LOGO%20VEGAMOTORS.png"
+  "./LOGO%20VEGAMOTORS.png",
+  "./app.webmanifest",
+  "./menu-empresarial.css",
+  "./calculadora-express.css",
+  "./quote-reference.css",
+  "./pagare-privado.css",
+  "./export-libraries.js",
+  "./preapplication-core.js",
+  "./pagare-privado.js",
+  "./calculadora-express.js",
+  "./menu-acordeon.js",
+  "./vendor-docx.js",
+  "./vendor-xlsx-style.js"
 ];
 
 self.addEventListener("install", (event) => {
@@ -73,7 +90,7 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))));
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith("mym-financiamiento-") && key !== CACHE_NAME).map((key) => caches.delete(key)))));
   self.clients.claim();
 });
 
@@ -82,13 +99,14 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(fetch(event.request).then((response) => {
     if (response.ok) {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {}));
     }
     return response;
   }).catch(async () => {
-    const cached = await caches.match(event.request, { ignoreSearch: true });
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(event.request, { ignoreSearch: true });
     if (cached) return cached;
-    if (event.request.mode === "navigate") return (await caches.match("./index.html")) || Response.error();
+    if (event.request.mode === "navigate") return (await cache.match("./index.html")) || Response.error();
     return Response.error();
   }));
 });

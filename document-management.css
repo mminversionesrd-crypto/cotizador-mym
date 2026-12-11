@@ -99,3 +99,10 @@
 .gdoc-sheet[data-document=checklist] .gdoc-signatures{padding:0}
 @media screen{.gdoc-preview .gdoc-sheet{height:11in;min-height:11in;width:8.5in;padding:.5in .6in .4in}.gdoc-preview .gdoc-letterhead{background:white}}
 @media print{@page gdoc-letter{size:letter portrait;margin:.5in .6in .4in}body[data-print-target=gestion-documental] .gdoc-sheet{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;width:7.3in;height:10.08in;min-height:10.08in;padding:0}body[data-print-target=gestion-documental] .gdoc-page-bottom{align-self:end}body[data-print-target=gestion-documental] .gdoc-signatures{margin:0;padding:0}}
+
+/* Cartas breves: tipografía y composición comunes con los documentos VegaMotors. */
+.gdoc-sheet:is([data-document=route],[data-document=warranty],[data-document=received]) .gdoc-flow { font-family:"Myriad Pro",Arial,sans-serif; font-size:10pt; line-height:1.25; }
+.gdoc-sheet:is([data-document=route],[data-document=warranty],[data-document=received]) .gdoc-flow > p { font-size:10pt; line-height:1.25; margin:0 0 9px; }
+.gdoc-sheet:is([data-document=route],[data-document=warranty],[data-document=received]) .gdoc-data { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px 16px; margin:0 0 12px; padding:0; }
+.gdoc-sheet:is([data-document=route],[data-document=warranty],[data-document=received]) .gdoc-data > div { padding:0; }
+.gdoc-sheet:is([data-document=route],[data-document=warranty],[data-document=received]) .gdoc-data dd { font-size:9pt; line-height:1.25; }

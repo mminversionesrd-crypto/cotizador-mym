@@ -14,10 +14,10 @@ const { chromium } = require("playwright");
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(pathToFileURL(path.resolve(__dirname, "..", "index.html")).href, { waitUntil: "domcontentloaded" });
     assert.equal(await page.locator('[data-workspace-target="operations"]').count(), 1, "el inicio debe incluir la mesa unificada");
-    await page.locator('[data-workspace-target="operations"]').click();
+    await page.evaluate(() => SystemHome.openTool('new-operation'));
     assert.equal(await page.locator("#operationWorkbench").isVisible(), true);
     assert.equal(await page.locator("[data-operation-product]").count(), 8, "deben existir ocho procesos especializados");
-    assert.equal(await page.locator("#operationWorkbench [data-ultimate-home]").isVisible(), true, "la mesa debe permitir volver a Inicio");
+    assert.equal(await page.locator(".desk-commandbar").isVisible(), true, "la mesa debe permitir volver a Inicio");
 
     await page.locator('[data-operation-product="personal_loan"]').click();
     await page.locator('[data-operation-path="people.customer.fullName"]').fill("Ana Pérez");
@@ -37,7 +37,7 @@ const { chromium } = require("playwright");
 
     const mobile = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await mobile.goto(pathToFileURL(path.resolve(__dirname, "..", "index.html")).href, { waitUntil: "domcontentloaded" });
-    await mobile.locator('[data-workspace-target="operations"]').click();
+    await mobile.evaluate(()=>SystemHome.openTool('new-operation'));
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, "la mesa móvil no debe desbordar");
     await mobile.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
     await mobile.screenshot({ path: path.join(output, "operation-workbench-mobile.png"), fullPage: false });

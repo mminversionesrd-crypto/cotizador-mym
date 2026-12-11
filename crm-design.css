@@ -180,3 +180,27 @@
   #motorcycleQuoteForm .field-grid { gap:14px 18px; }
   #motorcycleQuoteForm :is(input,select,textarea) { min-width:0; min-height:42px; border-radius:8px; font:inherit; }
 }
+
+/* Acciones del encabezado: botones independientes, proporcionales y accesibles. */
+@media screen {
+ body .app-header .header-actions,
+ body[data-workspace="quote"] .app-header .header-actions { gap:12px!important; height:auto!important; align-items:center; flex-wrap:wrap; }
+ body .app-header .header-actions .quiet-btn,
+ body[data-workspace="quote"] .app-header .header-actions .quiet-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:44px; padding:10px 17px!important; margin:0!important;
+  border:1px solid #c5d9e9!important; border-radius:11px!important;
+  font-size:13px!important; font-weight:700; line-height:1.2; white-space:nowrap;
+  color:#245675!important; background:#fff!important;
+  box-shadow:0 2px 5px rgba(21,68,105,.05); transition:background .16s ease,box-shadow .16s ease,transform .16s ease;
+ }
+ body .app-header .header-actions #newQuoteBtn { background:#086fb5!important; color:#fff!important; border-color:#086fb5!important; box-shadow:0 4px 12px rgba(8,111,181,.18); }
+ body .app-header .header-actions .quiet-btn i { font-size:14px!important; width:16px; text-align:center; }
+ body .app-header .header-actions .quiet-btn:focus-visible { outline:3px solid #83c8f2; outline-offset:3px; }
+ @media (hover:hover) {
+  body .app-header .header-actions .quiet-btn:hover { background:#eff7fc!important; color:#174e74!important; box-shadow:0 5px 13px rgba(21,68,105,.1); transform:translateY(-1px); }
+  body .app-header .header-actions #newQuoteBtn:hover { background:#055b96!important; color:#fff!important; }
+ }
+ @media(max-width:600px) { body .app-header .header-actions { gap:9px!important; } body .app-header .header-actions .quiet-btn { padding:10px 13px!important; } }
+ @media(prefers-reduced-motion:reduce) { body .app-header .header-actions .quiet-btn { transition:none; transform:none!important; } }
+}

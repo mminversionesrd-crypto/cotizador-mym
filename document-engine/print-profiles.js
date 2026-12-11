@@ -17,6 +17,6 @@
   if(p.font<9||p.font>16||p.tableFont<8||p.tableFont>14||p.noteFont<8||p.noteFont>12||p.lineHeight<1||p.lineHeight>2||p.signatureSpace<15||p.signatureSpace>60)throw Error('Revisa los tamaños de texto, interlineado y espacio para firmar.');
   return p;
  }
- const api={defaults,papers,validate,storageKey:'mym-print-profile-v1',version:'20261205-notarial-vehicle-print'};
+ const api={defaults,papers,validate,storageKey:'mym-print-profile-v1',version:'20261211-single-window'};
  if(typeof module!=='undefined')module.exports=api;else root.PrintProfiles=api;
 })(typeof window==='undefined'?globalThis:window);
